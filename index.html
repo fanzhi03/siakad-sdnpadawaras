@@ -43,20 +43,86 @@
     body.role-guru .admin-only { display: none !important; }
     body.role-admin .guru-only {display: none !important;}
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* Sembunyikan elemen khusus cetak saat di tampilan web */
+    .rapor-cover-print, .rapor-footer-print { display: none; }
+
     /* CSS KHUSUS CETAK LAPORAN */
     @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm 14mm 15mm 14mm;
+      }
+      body { background-color: #fff !important; font-family: Arial, Helvetica, sans-serif !important; font-size: 10.5pt; color: #000 !important; }
       .sidebar, .btn, select, input, #laporanTabs, h2.page-header-title, .no-print { display: none !important; }
       .content { margin-left: 0 !important; padding: 0 !important; }
-      .cetak-container { display: none !important; border: none !important; box-shadow: none !important; }
+      .card { border: none !important; box-shadow: none !important; padding: 0 !important; }
+      .cetak-container { display: none !important; }
       .cetak-container.cetak-aktif { display: block !important; }
       .table-responsive { overflow: visible !important; }
+      
       .print-header { 
         display: block !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
-         }
-      /* Menghapus background tabel agar bersih di PDF */
-      .table-success th { background-color: transparent !important; color: black !important; border-bottom: 2px solid black !important; }
+      }
+
+      /* Halaman Cover Rapor */
+      .rapor-cover-print {
+        display: flex !important;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+        text-align: center;
+        height: 265mm;
+        padding: 15mm 10mm;
+        page-break-after: always;
+        break-after: page;
+      }
+      .rapor-cover-print .cover-title { font-size: 15pt; font-weight: bold; line-height: 1.4; letter-spacing: 0.5px; }
+      .rapor-cover-print .cover-logo { width: 120px; height: auto; margin: 18mm auto 12mm auto; }
+      .rapor-cover-print .cover-school { font-size: 14pt; font-weight: bold; margin-bottom: 4px; }
+      .rapor-cover-print .cover-address { font-size: 10.5pt; }
+      .rapor-cover-print .cover-box-label { font-size: 10.5pt; text-decoration: underline; margin-bottom: 4px; }
+      .rapor-cover-print .cover-box-val { font-size: 12pt; font-weight: bold; margin-bottom: 14px; }
+      .rapor-cover-print .cover-footer { font-size: 12pt; font-weight: bold; line-height: 1.4; }
+
+      /* Tabel Rapor Standar */
+      .rapor-table, .rapor-table th, .rapor-table td {
+        border: 1px solid #000 !important;
+        color: #000 !important;
+        padding: 5px 7px !important;
+        font-size: 9.5pt !important;
+      }
+      .rapor-table thead th {
+        background-color: #e6d5df !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        text-align: center;
+        font-weight: bold;
+      }
+      .rapor-section-box {
+        border: 1px solid #000 !important;
+        margin-top: 10px;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .rapor-section-header {
+        background-color: #e6d5df !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        border-bottom: 1px solid #000 !important;
+        padding: 4px 8px;
+        font-weight: bold;
+        font-size: 9.5pt;
+      }
+      .rapor-section-body {
+        padding: 6px 8px;
+        font-size: 9.5pt;
+        min-height: 45px;
+      }
+      .val-akhir-cell { background-color: transparent !important; font-size: 10pt !important; }
+      .rapor-ttd-block { page-break-inside: avoid; break-inside: avoid; margin-top: 18px; font-size: 10pt; }
     }
   </style>
 </head>
@@ -319,78 +385,150 @@
             </div>
 
             <div class="card p-4 shadow-sm">
-              <div class="text-center mb-4 print-header" style="display:none;">
-                <h3 class="mb-1 text-uppercase fw-bold">SIAKAD SD Terpadu</h3>
-                <h5 class="mb-0 fw-bold">Laporan Hasil Belajar Siswa (Rapor)</h5>
-                <hr style="border: 1px solid black; opacity: 1; margin-top: 15px;">
+              <!-- HALAMAN 1: SAMPUL / COVER RAPOR (MUNCUL SAAT PRINT) -->
+              <div class="rapor-cover-print">
+                <div class="cover-title">
+                  LAPORAN<br>
+                  HASIL BELAJAR PESERTA DIDIK<br>
+                  SEKOLAH DASAR<br>
+                  ( SD )
+                </div>
+                <div>
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Logo_of_Ministry_of_Education_and_Culture_of_Republic_of_Indonesia.svg/512px-Logo_of_Ministry_of_Education_and_Culture_of_Republic_of_Indonesia.svg.png" alt="Tut Wuri Handayani" class="cover-logo">
+                  <div class="cover-school">SDN PADAWARAS</div>
+                  <div class="cover-address">Kp. Padawaras</div>
+                </div>
+                <div>
+                  <div class="cover-box-label">NAMA PESERTA DIDIK</div>
+                  <div class="cover-box-val text-uppercase" id="coverSiswaNama">-</div>
+                  <div class="cover-box-label">NOMOR INDUK / NISN</div>
+                  <div class="cover-box-val" id="coverSiswaNISN">-</div>
+                </div>
+                <div class="cover-footer">
+                  KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH<br>
+                  REPUBLIK INDONESIA
+                </div>
+              </div>
+
+              <!-- HALAMAN 2+: ISI LAPORAN HASIL BELAJAR (RAPOR) -->
+              <div class="text-center mb-3 print-header" style="display:none;">
+                <h5 class="mb-2 text-uppercase fw-bold" style="font-size: 12pt;">LAPORAN HASIL BELAJAR (RAPOR)</h5>
               </div>
               
-              <div class="row mb-4" id="kopLaporanNilai" style="display:none;">
+              <!-- IDENTITAS SISWA (2 KOLOM SEPERTI GAMBAR) -->
+              <div class="row mb-3" id="kopLaporanNilai" style="display:none; font-size: 9.5pt;">
                 <div class="col-7">
-                  <table class="table-sm table-borderless fw-bold">
-                    <tr><td width="130px">Nama Siswa</td><td>: <span id="lblLapSiswaNama">-</span></td></tr>
-                    <tr><td>NISN</td><td>: <span id="lblLapSiswaNISN">-</span></td></tr>
-                    <tr><td>Kelas</td><td>: <span id="lblLapKelas">-</span></td></tr>
+                  <table class="table-sm table-borderless w-100">
+                    <tr><td width="110px" class="fw-bold py-0">Nama Siswa</td><td class="py-0">: <span class="fw-bold text-uppercase" id="lblLapSiswaNama">-</span></td></tr>
+                    <tr><td class="fw-bold py-0">NIS/NISN</td><td class="py-0">: <span id="lblLapSiswaNISN">-</span></td></tr>
+                    <tr><td class="fw-bold py-0">Sekolah</td><td class="py-0">: SDN PADAWARAS</td></tr>
+                    <tr><td class="fw-bold py-0">Alamat</td><td class="py-0">: Kp. Padawaras</td></tr>
                   </table>
                 </div>
                 <div class="col-5">
-                  <table class="table-sm table-borderless fw-bold">
-                    <tr><td width="130px">Semester</td><td>: <span id="lblLapSemester">-</span></td></tr>
-                    <tr><td>Tahun Ajaran</td><td>: <span id="lblLapTahun">-</span></td></tr>
+                  <table class="table-sm table-borderless w-100">
+                    <tr><td width="110px" class="fw-bold py-0">Kelas</td><td class="py-0">: <span id="lblLapKelas">-</span></td></tr>
+                    <tr><td class="fw-bold py-0">Fase</td><td class="py-0">: <span id="lblLapFase">-</span></td></tr>
+                    <tr><td class="fw-bold py-0">Semester</td><td class="py-0">: <span id="lblLapSemester">-</span></td></tr>
+                    <tr><td class="fw-bold py-0">Tahun Ajaran</td><td class="py-0">: <span id="lblLapTahun">-</span></td></tr>
                   </table>
                 </div>
               </div>
 
+              <!-- TABEL NILAI MATA PELAJARAN -->
               <div class="table-responsive">
-                <table class="table table-bordered align-middle grade-report-table">
-                  <thead class="table-light" id="theadLaporanNilai">
-                    <!-- Head diinject oleh JS sesuai format -->
-                  </thead>
+                <table class="table table-bordered align-middle grade-report-table rapor-table mb-2">
+                  <thead class="table-light" id="theadLaporanNilai"></thead>
                   <tbody id="laporanNilaiBody">
-                    <tr><td colspan="6" class="text-muted py-4">Silakan atur filter dan klik "Tampilkan Rapor Siswa"</td></tr>
+                    <tr><td colspan="6" class="text-muted py-4 text-center">Silakan atur filter dan klik "Tampilkan Rapor Siswa"</td></tr>
                   </tbody>
                 </table>
               </div>
-              <div id="areaCatatanRaporCetak" class="mt-4" style="display:none; page-break-inside: avoid;">
-                <h5 class="fw-bold">Kokurikuler</h5>
-                <table class="table table-bordered table-sm align-middle mb-4">
-                  <thead class="table-light"><tr><th>Keterangan</th></tr></thead>
-                  <tbody id="cetakKokurikulerBody"></tbody>
-                </table>
-                <h5 class="fw-bold">Ekstrakurikuler</h5>
-                <table class="table table-bordered table-sm align-middle">
-                  <thead class="table-light"><tr><th>Kegiatan</th><th>Keterangan</th></tr></thead>
+
+              <!-- KOKURIKULER & EKSTRAKURIKULER -->
+              <div id="areaCatatanRaporCetak" style="display:none;">
+                <div class="rapor-section-box mb-2">
+                  <div class="rapor-section-header">Kokurikuler</div>
+                  <div class="rapor-section-body" id="cetakKokurikulerBox">-</div>
+                </div>
+
+                <table class="table table-bordered table-sm align-middle rapor-table mt-2 mb-2">
+                  <thead class="table-light">
+                    <tr>
+                      <th width="6%">No</th>
+                      <th width="34%">Ekstrakurikuler</th>
+                      <th>Keterangan</th>
+                    </tr>
+                  </thead>
                   <tbody id="cetakEkstrakurikulerBody"></tbody>
                 </table>
-                <div class="row g-3 mt-2">
-                  <div class="col-md-6"><table class="table table-bordered table-sm h-100"><thead class="table-light"><tr><th>Tanggapan Orang Tua/Wali</th></tr></thead><tbody><tr><td id="cetakTanggapanOrangTua" style="height:80px;">-</td></tr></tbody></table></div>
-                  <div class="col-md-6"><table class="table table-bordered table-sm h-100"><thead class="table-light"><tr><th>Keputusan</th></tr></thead><tbody><tr><td id="cetakKeputusanRapor" style="height:80px;">-</td></tr></tbody></table></div>
-                </div>
               </div>
-              <!-- Tambahan Tabel Absensi di Rapor -->
-              <div id="areaRaporAbsensi" class="mt-4" style="display:none; page-break-inside: avoid;">
-                <div class="row">
-                  <div class="col-6">
-                    <table class="table table-bordered table-sm">
-                      <thead class="table-light"><tr><th colspan="2" class="text-center">Ketidakhadiran</th></tr></thead>
+
+              <!-- KETIDAKHADIRAN & CATATAN WALI KELAS (SEJAJAR 2 KOLOM) -->
+              <div id="areaRaporAbsensi" class="mt-2" style="display:none; page-break-inside: avoid;">
+                <div class="row g-3">
+                  <div class="col-5">
+                    <table class="table table-bordered table-sm rapor-table mb-0">
+                      <thead class="table-light"><tr><th colspan="2" class="text-start">Ketidakhadiran</th></tr></thead>
                       <tbody>
-                        <tr><td width="60%">Sakit</td><td class="text-center"><span id="rapSakit">0</span> hari</td></tr>
+                        <tr><td width="65%">Sakit</td><td class="text-center"><span id="rapSakit">0</span> hari</td></tr>
                         <tr><td>Izin</td><td class="text-center"><span id="rapIzin">0</span> hari</td></tr>
                         <tr><td>Tanpa Keterangan</td><td class="text-center"><span id="rapAlpa">0</span> hari</td></tr>
                       </tbody>
                     </table>
                   </div>
-                  <div class="col-6">
-                    <table class="table table-bordered table-sm h-100">
-                      <thead class="table-light"><tr><th>Catatan Wali Kelas</th></tr></thead>
-                      <tbody>
-                        <tr><td class="align-top" style="height: 85px;"><i id="rapCatatan">-</i></td></tr>
-                      </tbody>
-                    </table>
+                  <div class="col-7">
+                    <div class="rapor-section-box mt-0 h-100">
+                      <div class="rapor-section-header">Catatan Wali Kelas</div>
+                      <div class="rapor-section-body" id="rapCatatan">-</div>
+                    </div>
                   </div>
                 </div>
               </div>
-              <div class="print-header mt-5 pt-5" style="display:none;"><div class="row text-center"><div class="col-6"></div><div class="col-6"><p>Tasikmalaya, <span class="tanggalCetakSingkat"></span><br>Wali Kelas</p><br><br><p class="fw-bold text-decoration-underline mb-0">.........................................</p></div></div></div>
+
+              <!-- TANGGAPAN ORANG TUA/WALI MURID -->
+              <div id="areaTanggapanKeputusanCetak" style="display:none; page-break-inside: avoid;">
+                <div class="rapor-section-box mt-2">
+                  <div class="rapor-section-header text-center">Tanggapan Orang Tua/Wali Murid</div>
+                  <div class="rapor-section-body" id="cetakTanggapanOrangTua" style="min-height: 55px;"></div>
+                </div>
+
+                <!-- KOTAK KEPUTUSAN KENAIKAN KELAS -->
+                <div class="rapor-section-box mt-3 p-2">
+                  <div class="mb-1" style="font-size: 9.5pt;">Keputusan :</div>
+                  <div class="mb-1" style="font-size: 9.5pt;">Berdasarkan seluruh pencapaian hasil belajar semester 1 dan 2, Peserta didik dinyatakan:</div>
+                  <div class="fw-bold" id="cetakKeputusanRapor" style="font-size: 10pt;">-</div>
+                </div>
+              </div>
+
+              <!-- BLOK TANDA TANGAN (ORANG TUA, WALI KELAS, KEPALA SEKOLAH) -->
+              <div class="print-header rapor-ttd-block" style="display:none;">
+                <div class="row text-center">
+                  <div class="col-5">
+                    <p class="mb-5"><br>Orang Tua/Wali,</p>
+                    <br>
+                    <p class="mb-0">.........................................</p>
+                  </div>
+                  <div class="col-2"></div>
+                  <div class="col-5">
+                    <p class="mb-5">Tasikmalaya, <span class="tanggalCetakSingkat"></span><br>Wali Kelas,</p>
+                    <br>
+                    <p class="fw-bold text-decoration-underline mb-0" id="ttdWaliNama">.........................................</p>
+                    <p class="mb-0">NIP. <span id="ttdWaliNip">-</span></p>
+                  </div>
+                </div>
+                <div class="row text-center mt-4">
+                  <div class="col-12">
+                    <p class="mb-5">Mengetahui,<br>Kepala Sekolah,</p>
+                    <br>
+                    <p class="fw-bold text-decoration-underline mb-0" id="ttdKepsekNama">.........................................</p>
+                    <p class="mb-0">NIP. <span id="ttdKepsekNip">-</span></p>
+                  </div>
+                </div>
+                <div class="mt-4 pt-2 border-top d-flex justify-content-between" style="font-size: 8pt; font-weight: bold;">
+                  <span id="footerRaporIdentitas">-</span>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1726,6 +1864,14 @@
 
     // --- FUNGSI CETAK RAPOR (DIPERBARUI DENGAN ABSENSI) ---
     // (Ganti fungsi generateLaporanNilai() yang lama secara keseluruhan dengan ini)
+    function getFaseKurikulum(tingkat) {
+      const t = Number(tingkat);
+      if (t === 1 || t === 2) return 'A';
+      if (t === 3 || t === 4) return 'B';
+      if (t === 5 || t === 6) return 'C';
+      return '-';
+    }
+
     function generateLaporanNilai() {
       const idSiswa = document.getElementById('lapNilaiSiswa').value;
       const semesterPilih = document.getElementById('lapNilaiSemester').value;
@@ -1736,21 +1882,31 @@
   
       const siswaInfo = dataSiswaArr.find(s => s.id === idSiswa);
       if(!siswaInfo) return Swal.fire('Perhatian', 'Data siswa tidak ditemukan. Silakan pilih ulang kelas dan siswa.', 'warning');
+
+      const kelasInfo = dataKelasArr.find(k => k.nama === siswaInfo.kelas);
+      const tingkatKelas = kelasInfo ? kelasInfo.tingkat : 0;
+      const semAngka = semesterPilih === 'Ganjil' ? '1' : '2';
+
+      // Isi Data Cover & Identitas Rapor
+      document.getElementById('coverSiswaNama').innerText = siswaInfo.nama;
+      document.getElementById('coverSiswaNISN').innerText = siswaInfo.nisn;
       document.getElementById('lblLapSiswaNama').innerText = siswaInfo.nama;
       document.getElementById('lblLapSiswaNISN').innerText = siswaInfo.nisn;
       document.getElementById('lblLapKelas').innerText = siswaInfo.kelas;
-      document.getElementById('lblLapSemester').innerText = semesterPilih;
+      document.getElementById('lblLapFase').innerText = getFaseKurikulum(tingkatKelas);
+      document.getElementById('lblLapSemester').innerText = semAngka;
       document.getElementById('lblLapTahun').innerText = tahunPilih;
+      document.getElementById('footerRaporIdentitas').innerText = `${siswaInfo.nama.toUpperCase()} - TA ${tahunPilih}-${semAngka}`;
       document.getElementById('kopLaporanNilai').style.display = 'flex';
 
       const thead = document.getElementById('theadLaporanNilai');
       const tbody = document.getElementById('laporanNilaiBody');
   
       thead.innerHTML = '<tr><th colspan="5" class="text-center">Memuat komponen nilai...</th></tr>';
-
       tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4"><div class="spinner-border text-success"></div></td></tr>';
       document.getElementById('areaRaporAbsensi').style.display = 'none';
       document.getElementById('areaCatatanRaporCetak').style.display = 'block';
+      document.getElementById('areaTanggapanKeputusanCetak').style.display = 'block';
       document.getElementById('btnCetakLapNilai').disabled = true;
 
       let completedRequests = 0;
@@ -1758,15 +1914,31 @@
       let komponenRapor = null;
       let nilaiRaporLoaded = false;
       let komponenRaporLoaded = false;
+
       const finishRequest = () => {
         completedRequests++;
-        if(completedRequests === 4) document.getElementById('btnCetakLapNilai').disabled = false;
+        if(completedRequests === 5) document.getElementById('btnCetakLapNilai').disabled = false;
       };
       const handleRequestError = error => {
         Swal.fire('Gagal memuat rapor', error.message, 'error');
         finishRequest();
       };
 
+      // 1. Ambil Info Penandatangan (Wali Kelas & Kepala Sekolah)
+      google.script.run.withSuccessHandler(info => {
+        if (info) {
+          document.getElementById('ttdWaliNama').innerText = info.waliNama;
+          document.getElementById('ttdWaliNip').innerText = info.waliNip || '-';
+          document.getElementById('ttdKepsekNama').innerText = info.kepsekNama;
+          document.getElementById('ttdKepsekNip').innerText = info.kepsekNip || '-';
+          if (!tingkatKelas && info.tingkat) {
+            document.getElementById('lblLapFase').innerText = getFaseKurikulum(info.tingkat);
+          }
+        }
+        finishRequest();
+      }).withFailureHandler(handleRequestError).getInfoPenandatanganRapor(siswaInfo.kelas, sessionToken);
+
+      // 2. Ambil Komponen & Nilai Rapor
       google.script.run.withSuccessHandler(komponen => {
         komponenRapor = komponen || [];
         komponenRaporLoaded = true;
@@ -1792,14 +1964,16 @@
       function renderNilaiRapor() {
         if(!nilaiRaporLoaded || !komponenRaporLoaded) return;
         if(formatLap === 'lengkap') {
-          thead.innerHTML = `<tr><th width="5%">No</th><th class="text-start">Mata Pelajaran</th>${komponenRapor.map(component => `<th class="text-center">${escapeHtml(component.nama)}</th>`).join('')}<th class="text-center fw-bold bg-warning bg-opacity-25">Nilai Akhir</th><th>Catatan Kompetensi</th></tr>`;
+          thead.innerHTML = `<tr><th width="6%">No</th><th width="28%">Mata Pelajaran</th>${komponenRapor.map(component => `<th class="text-center">${escapeHtml(component.nama)}</th>`).join('')}<th width="10%" class="text-center fw-bold">Nilai Akhir</th><th>Capaian Kompetensi</th></tr>`;
         } else {
-          thead.innerHTML = '<tr><th width="5%">No</th><th class="text-start">Mata Pelajaran</th><th width="15%" class="text-center fw-bold bg-warning bg-opacity-25">Nilai Akhir</th><th>Catatan Kompetensi</th></tr>';
+          thead.innerHTML = '<tr><th width="6%">No</th><th width="30%">Mata Pelajaran</th><th width="10%" class="text-center fw-bold">Nilai<br>Akhir</th><th>Capaian Kompetensi</th></tr>';
         }
         tbody.innerHTML = '';
         dataMapelArr.forEach((m, index) => {
           const dataNilai = nilaiRapor.find(n => n.mapel === m.nama);
-          const valAkhir = dataNilai ? Number(dataNilai.akhir).toFixed(2) : '-';
+          // Bulatkan nilai akhir tanpa desimal jika bilangan bulat, atau 2 desimal jika pecahan
+          const rawAkhir = dataNilai ? Number(dataNilai.akhir) : null;
+          const valAkhir = rawAkhir !== null ? (Number.isInteger(rawAkhir) ? rawAkhir : rawAkhir.toFixed(2)) : '-';
           const kompetensi = escapeHtml(dataNilai ? dataNilai.kompetensi : '');
           if(formatLap === 'lengkap') {
             const cellsKomponen = komponenRapor.map(component => {
@@ -1807,26 +1981,28 @@
                 ? dataNilai.komponen.find(item => String(item.id) === String(component.id))
                 : null;
               const value = score && score.nilai !== '' && score.nilai !== null && score.nilai !== undefined
-                ? Number(score.nilai).toFixed(2)
+                ? Number(score.nilai)
                 : '-';
-              return `<td class="grade-component-value">${value}</td>`;
+              return `<td class="grade-component-value text-center">${value}</td>`;
             }).join('');
-            tbody.innerHTML += `<tr><td class="text-center">${index + 1}</td><td class="text-start fw-bold">${escapeHtml(m.nama)}</td>${cellsKomponen}<td class="text-center fw-bold bg-warning bg-opacity-25 fs-6">${valAkhir}</td><td class="grade-note">${kompetensi || '-'}</td></tr>`;
+            tbody.innerHTML += `<tr><td class="text-center">${index + 1}</td><td class="text-start">${escapeHtml(m.nama)}</td>${cellsKomponen}<td class="text-center fw-bold val-akhir-cell">${valAkhir}</td><td class="grade-note">${kompetensi || '-'}</td></tr>`;
           } else {
-            tbody.innerHTML += `<tr><td class="text-center">${index + 1}</td><td class="text-start fw-bold">${escapeHtml(m.nama)}</td><td class="text-center fw-bold bg-warning bg-opacity-25 fs-5">${valAkhir}</td><td class="grade-note">${kompetensi || '-'}</td></tr>`;
+            tbody.innerHTML += `<tr><td class="text-center">${index + 1}</td><td class="text-start">${escapeHtml(m.nama)}</td><td class="text-center fw-bold val-akhir-cell">${valAkhir}</td><td class="grade-note">${kompetensi || '-'}</td></tr>`;
           }
         });
       }
 
+      // 3. Ambil Absensi & Catatan Wali Kelas
       google.script.run.withSuccessHandler(absensiSiswa => {
         document.getElementById('areaRaporAbsensi').style.display = 'block';
-        document.getElementById('rapSakit').innerText = absensiSiswa ? absensiSiswa.sakit : '0';
-        document.getElementById('rapIzin').innerText = absensiSiswa ? absensiSiswa.izin : '0';
-        document.getElementById('rapAlpa').innerText = absensiSiswa ? absensiSiswa.alpa : '0';
+        document.getElementById('rapSakit').innerText = (absensiSiswa && Number(absensiSiswa.sakit) > 0) ? absensiSiswa.sakit : '-';
+        document.getElementById('rapIzin').innerText = (absensiSiswa && Number(absensiSiswa.izin) > 0) ? absensiSiswa.izin : '-';
+        document.getElementById('rapAlpa').innerText = (absensiSiswa && Number(absensiSiswa.alpa) > 0) ? absensiSiswa.alpa : '-';
         document.getElementById('rapCatatan').innerText = (absensiSiswa && absensiSiswa.catatan) ? absensiSiswa.catatan : '-';
         finishRequest();
       }).withFailureHandler(handleRequestError).getAbsensiSiswa(idSiswa, semesterPilih, tahunPilih, sessionToken);
 
+      // 4. Ambil Kokurikuler, Ekstrakurikuler, Tanggapan & Keputusan
       google.script.run.withSuccessHandler(catatan => {
         renderCatatanRaporCetak(catatan, siswaInfo);
         finishRequest();
@@ -1834,20 +2010,25 @@
     }
 
     function renderCatatanRaporCetak(catatan, siswa) {
-      [
-        ['kokurikulerItems', 'cetakKokurikulerBody'],
-        ['ekstrakurikulerItems', 'cetakEkstrakurikulerBody']
-      ].forEach(([field, tbodyId]) => {
-        const items = catatan && catatan[field] ? catatan[field] : [];
-        document.getElementById(tbodyId).innerHTML = items.length
-          ? items.map(item => field === 'kokurikulerItems'
-            ? `<tr><td style="white-space:pre-line">${escapeHtml(item.keterangan) || '-'}</td></tr>`
-            : `<tr><td>${escapeHtml(item.nama) || '-'}</td><td style="white-space:pre-line">${escapeHtml(item.keterangan) || '-'}</td></tr>`).join('')
-          : `<tr><td colspan="${field === 'kokurikulerItems' ? 1 : 2}">-</td></tr>`;
-      });
+      // Kokurikuler
+      const kokuItems = catatan && catatan.kokurikulerItems ? catatan.kokurikulerItems : [];
+      const kokuBox = document.getElementById('cetakKokurikulerBox');
+      kokuBox.innerHTML = kokuItems.length
+        ? kokuItems.map(item => `<div style="white-space:pre-line">${escapeHtml(item.keterangan) || '-'}</div>`).join('<hr class="my-1">')
+        : '-';
+
+      // Ekstrakurikuler (dengan nomor urut)
+      const ekskulItems = catatan && catatan.ekstrakurikulerItems ? catatan.ekstrakurikulerItems : [];
+      document.getElementById('cetakEkstrakurikulerBody').innerHTML = ekskulItems.length
+        ? ekskulItems.map((item, idx) => `<tr><td class="text-center">${idx + 1}</td><td>${escapeHtml(item.nama) || '-'}</td><td style="white-space:pre-line">${escapeHtml(item.keterangan) || '-'}</td></tr>`).join('')
+        : `<tr><td class="text-center">1</td><td>-</td><td>-</td></tr>`;
+
+      // Tanggapan Orang Tua
       const outputTanggapan = document.getElementById('cetakTanggapanOrangTua');
-      outputTanggapan.textContent = catatan && catatan.tanggapanOrangTua ? catatan.tanggapanOrangTua : '-';
+      outputTanggapan.textContent = catatan && catatan.tanggapanOrangTua ? catatan.tanggapanOrangTua : '';
       outputTanggapan.style.whiteSpace = 'pre-line';
+
+      // Keputusan
       const keputusan = catatan && catatan.keputusan ? catatan.keputusan : getKeputusanRaporDefault(siswa);
       const outputKeputusan = document.getElementById('cetakKeputusanRapor');
       outputKeputusan.textContent = keputusan || '-';
