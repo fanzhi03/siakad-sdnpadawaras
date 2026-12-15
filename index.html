@@ -1240,11 +1240,6 @@
     }
 
     function renderTabelLaporanUmum() {
-      //const tgl = new Date(); 
-      //const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-      //document.querySelectorAll('.tanggalCetak').forEach(el => el.innerText = "Dicetak pada: " + tgl.toLocaleDateString('id-ID', options));
-      //document.querySelectorAll('.tanggalCetakSingkat').forEach(el => el.innerText = tgl.toLocaleDateString('id-ID', options));
-
       const tgl = new Date(); 
       const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
       const optionsSingkat = { year: 'numeric', month: 'long', day: 'numeric' };
@@ -1336,7 +1331,34 @@
     function loadDataGuru() { document.getElementById('loaderGuru').style.display = 'block'; document.getElementById('guruTable').style.display = 'none'; google.script.run.withSuccessHandler((data) => { dataGuruArr = data; renderTabelGuru(dataGuruArr); document.getElementById('loaderGuru').style.display = 'none'; document.getElementById('guruTable').style.display = 'table'; }).getTeachers(); }
     // (Fungsi render tabel, open modal, save form untuk Siswa, Kelas, Guru sama dengan versi sebelumnya)
     function searchSiswa() { const kw = document.getElementById('searchSiswaInput').value.toLowerCase(); renderTabelSiswa(dataSiswaArr.filter(r => String(r.nama).toLowerCase().includes(kw) || String(r.nisn).toLowerCase().includes(kw))); }
-    function renderTabelSiswa(data) { const tbody = document.getElementById('tableBodySiswa'); tbody.innerHTML = ''; if (data.length === 0) tbody.innerHTML = '<tr><td colspan="8" class="text-center text-danger py-3">Data tidak ditemukan.</td></tr>'; else { data.forEach((row, i) => { tbody.innerHTML += `<tr><td class="text-center">${i+1}</td><td>${row.nisn}</td><td class="fw-bold">${row.nama}</td><td class="text-success fw-bold">${row.kelas}</td><td>${row.jk==='Laki-laki'?'L':'P'}</td><td>${row.tglLahir}</td><td><span class="badge bg-success">${row.status}</span></td><td class="no-print" style="white-space:nowrap;"><button class="btn btn-info btn-action text-white me-1" onclick="openDetailSiswa('${row.id}')"><i class="fas fa-eye"></i></button><button class="btn btn-warning btn-action text-white me-1 admin-only" onclick="openModalSiswa('edit','${row.id}')"><i class="fas fa-edit"></i></button><button class="btn btn-danger btn-action admin-only" onclick="delSiswa('${row.id}')"><i class="fas fa-trash"></i></button></td></tr>`; }); } }
+    function renderTabelSiswa(data) { 
+      const tbody = document.getElementById('tableBodySiswa'); 
+      tbody.innerHTML = ''; 
+      if (data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center text-danger py-3">Data tidak ditemukan.</td></tr>'; 
+      } else { 
+        data.forEach((row, i) => { 
+          let badgeColor = 'bg-success';
+          if (row.status === 'Lulus') badgeColor = 'bg-primary';
+          else if (row.status === 'Pindah') badgeColor = 'bg-warning text-dark';
+            
+          tbody.innerHTML += `<tr>
+            <td class="text-center">${i+1}</td>
+            <td>${row.nisn}</td>
+            <td class="fw-bold">${row.nama}</td>
+            <td class="text-success fw-bold">${row.kelas}</td>
+            <td>${row.jk==='Laki-laki'?'L':'P'}</td>
+            <td>${row.tglLahir}</td>
+            <td><span class="badge ${badgeColor}">${row.status}</span></td>
+            <td class="no-print" style="white-space:nowrap;">
+              <button class="btn btn-info btn-action text-white me-1" onclick="openDetailSiswa('${row.id}')"><i class="fas fa-eye"></i></button>
+              <button class="btn btn-warning btn-action text-white me-1 admin-only" onclick="openModalSiswa('edit','${row.id}')"><i class="fas fa-edit"></i></button>
+              <button class="btn btn-danger btn-action admin-only" onclick="delSiswa('${row.id}')"><i class="fas fa-trash"></i></button>
+            </td>
+          </tr>`; 
+        }); 
+      } 
+    }
     function openDetailSiswa(id) { const d = dataSiswaArr.find(x => x.id === id); if(d) { let badgeColor = 'bg-success'; if(d.status === 'Lulus') badgeColor = 'bg-primary'; if(d.status === 'Pindah') badgeColor = 'bg-warning text-dark'; let html = `<table class="table table-bordered table-striped"><tr><th width="35%">NISN</th><td>${d.nisn}</td></tr><tr><th>Nama Lengkap</th><td class="fw-bold">${d.nama}</td></tr><tr><th>Kelas Saat Ini</th><td class="text-success fw-bold">${d.kelas}</td></tr><tr><th>Jenis Kelamin</th><td>${d.jk}</td></tr><tr><th>Tanggal Lahir</th><td>${d.tglLahir}</td></tr><tr><th>Alamat</th><td>${d.alamat}</td></tr><tr><th>Status</th><td><span class="badge ${badgeColor}">${d.status}</span></td></tr></table>`; document.getElementById('detailSiswaBody').innerHTML = html; modalDetailSiswa.show(); } }
     function openModalSiswa(mode, id = '') { document.getElementById('formSiswa').reset(); document.getElementById('siswa_id').value = ''; const selKelas = document.getElementById('kelasSiswa'); selKelas.innerHTML = '<option value="" hidden>Pilih Kelas...</option>'; if(dataKelasArr.length === 0) selKelas.innerHTML += '<option value="" disabled>Belum ada kelas!</option>'; else dataKelasArr.forEach(k => { selKelas.innerHTML += `<option value="${k.nama}">${k.nama}</option>`; }); if(mode === 'edit') { const d = dataSiswaArr.find(x => x.id === id); if(d) { document.getElementById('siswa_id').value = d.id; document.getElementById('nisn').value = d.nisn; document.getElementById('nama').value = d.nama; document.getElementById('kelasSiswa').value = d.kelas; document.getElementById('jk').value = d.jk; document.getElementById('tglLahir').value = d.tglLahir; document.getElementById('status').value = d.status; document.getElementById('alamat').value = d.alamat; } } modalSiswa.show(); }
     // --- UPDATE FUNGSI SIMPAN SISWA ---
