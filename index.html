@@ -2149,7 +2149,6 @@
       outputTanggapan.style.whiteSpace = 'pre-line';
 
       // Keputusan
-      // Keputusan
       const kotakKeputusan = document.getElementById('cetakKeputusanRapor').parentElement;
       const semText = document.getElementById('lapNilaiSemester').value || document.getElementById('lapNilaiSemesterDisplay').innerText.trim();
       if (semText === 'Ganjil') {
@@ -2169,21 +2168,6 @@
           outputKeputusan.textContent = '-';
         }
       }
-      //const keputusan = catatan && catatan.keputusan ? catatan.keputusan : getKeputusanRaporDefault(siswa);
-      //const outputKeputusan = document.getElementById('cetakKeputusanRapor');
-      //outputKeputusan.textContent = keputusan || '-';
-      //outputKeputusan.style.whiteSpace = 'pre-line';
-      //if (keputusan) {
-        //const baris = keputusan.split('\n');
-        //if (baris.length > 1) {
-          // Baris pertama normal, baris kedua dan seterusnya dicetak tebal
-          //outputKeputusan.innerHTML = `${escapeHtml(baris[0])}<br><strong>${baris.slice(1).map(b => escapeHtml(b)).join('<br>')}</strong>`;
-        //} else {
-          //outputKeputusan.innerHTML = `<strong>${escapeHtml(keputusan)}</strong>`;
-        //}
-      //} else {
-        //outputKeputusan.textContent = '-';
-      //}
     }
     function simpanCatatanRapor() {
       const idSiswa = document.getElementById('selectSiswaCatatanRaporAbsensi').value;
