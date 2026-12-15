@@ -45,7 +45,38 @@
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
     /* Sembunyikan elemen khusus cetak saat di tampilan web */
+    /*.rapor-cover-print, .rapor-footer-print { display: none; }*/
+
+    /* CSS KHUSUS CETAK LAPORAN */
+    /* Styling Rapor agar rapi baik di layar web maupun saat dicetak */
     .rapor-cover-print, .rapor-footer-print { display: none; }
+    .rapor-table th, .rapor-table td {
+      border: 1px solid #dee2e6;
+      padding: 8px 10px;
+    }
+    .rapor-table thead th {
+      background-color: #f1e6ec;
+      text-align: center;
+      font-weight: bold;
+    }
+    .rapor-section-box {
+      border: 1px solid #dee2e6;
+      border-radius: 4px;
+      margin-top: 12px;
+      background-color: #fff;
+    }
+    .rapor-section-header {
+      background-color: #f1e6ec;
+      border-bottom: 1px solid #dee2e6;
+      padding: 6px 10px;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+    .rapor-section-body {
+      padding: 8px 10px;
+      font-size: 0.95rem;
+      min-height: 48px;
+    }
 
     /* CSS KHUSUS CETAK LAPORAN */
     @media print {
@@ -80,7 +111,7 @@
         break-after: page;
       }
       .rapor-cover-print .cover-title { font-size: 15pt; font-weight: bold; line-height: 1.4; letter-spacing: 0.5px; }
-      .rapor-cover-print .cover-logo { width: 120px; height: auto; margin: 18mm auto 12mm auto; }
+      .rapor-cover-print .cover-logo { width: 130px; height: auto; margin: 18mm auto 12mm auto; }
       .rapor-cover-print .cover-school { font-size: 14pt; font-weight: bold; margin-bottom: 4px; }
       .rapor-cover-print .cover-address { font-size: 10.5pt; }
       .rapor-cover-print .cover-box-label { font-size: 10.5pt; text-decoration: underline; margin-bottom: 4px; }
@@ -103,6 +134,7 @@
       }
       .rapor-section-box {
         border: 1px solid #000 !important;
+        border-radius: 0 !important;
         margin-top: 10px;
         page-break-inside: avoid;
         break-inside: avoid;
@@ -408,7 +440,7 @@
                   ( SD )
                 </div>
                 <div>
-                  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Logo_of_Ministry_of_Education_and_Culture_of_Republic_of_Indonesia.svg/512px-Logo_of_Ministry_of_Education_and_Culture_of_Republic_of_Indonesia.svg.png" alt="Tut Wuri Handayani" class="cover-logo">
+                  <img src="Kementerian Pendidikan Logo - Colored - 512x512 - zonalogo.com.png" alt="Logo Tut Wuri Handayani" class="cover-logo">
                   <div class="cover-school">SDN PADAWARAS</div>
                   <div class="cover-address">Kp. Padawaras</div>
                 </div>
@@ -510,8 +542,8 @@
                 <!-- KOTAK KEPUTUSAN KENAIKAN KELAS -->
                 <div class="rapor-section-box mt-3 p-2">
                   <div class="mb-1" style="font-size: 9.5pt;">Keputusan :</div>
-                  <div class="mb-1" style="font-size: 9.5pt;">Berdasarkan seluruh pencapaian hasil belajar semester 1 dan 2, Peserta didik dinyatakan:</div>
-                  <div class="fw-bold" id="cetakKeputusanRapor" style="font-size: 10pt;">-</div>
+                  <div id="cetakKeputusanRapor" style="font-size: 9.5pt; white-space: pre-line;">-</div>
+                  <!--<div class="fw-bold" id="cetakKeputusanRapor" style="font-size: 10pt;">-</div>-->
                 </div>
               </div>
 
@@ -527,7 +559,7 @@
                   <div class="col-5">
                     <p class="mb-5">Tasikmalaya, <span class="tanggalCetakSingkat"></span><br>Wali Kelas,</p>
                     <br>
-                    <p class="fw-bold text-decoration-underline mb-0" id="ttdWaliNama">.........................................</p>
+                    <p class="fw-bold mb-0" id="ttdWaliNama">.........................................</p>
                     <p class="mb-0">NIP. <span id="ttdWaliNip">-</span></p>
                   </div>
                 </div>
@@ -535,7 +567,7 @@
                   <div class="col-12">
                     <p class="mb-5">Mengetahui,<br>Kepala Sekolah,</p>
                     <br>
-                    <p class="fw-bold text-decoration-underline mb-0" id="ttdKepsekNama">.........................................</p>
+                    <p class="fw-bold mb-0" id="ttdKepsekNama">.........................................</p>
                     <p class="mb-0">NIP. <span id="ttdKepsekNip">-</span></p>
                   </div>
                 </div>
@@ -1195,10 +1227,16 @@
     }
 
     function renderTabelLaporanUmum() {
+      //const tgl = new Date(); 
+      //const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      //document.querySelectorAll('.tanggalCetak').forEach(el => el.innerText = "Dicetak pada: " + tgl.toLocaleDateString('id-ID', options));
+      //document.querySelectorAll('.tanggalCetakSingkat').forEach(el => el.innerText = tgl.toLocaleDateString('id-ID', options));
+
       const tgl = new Date(); 
       const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      const optionsSingkat = { year: 'numeric', month: 'long', day: 'numeric' };
       document.querySelectorAll('.tanggalCetak').forEach(el => el.innerText = "Dicetak pada: " + tgl.toLocaleDateString('id-ID', options));
-      document.querySelectorAll('.tanggalCetakSingkat').forEach(el => el.innerText = tgl.toLocaleDateString('id-ID', options));
+      document.querySelectorAll('.tanggalCetakSingkat').forEach(el => el.innerText = tgl.toLocaleDateString('id-ID', optionsSingkat));
 
       // TAB 1: REKAP UMUM
       const lapSiswa = document.getElementById('laporanSiswaBody'); lapSiswa.innerHTML = '';
@@ -1254,10 +1292,29 @@
       });
     }
     // FUNGSI PRINT GLOBAL
+    //function cetakLaporan(areaId) {
+      //document.getElementById(areaId).classList.add('cetak-aktif');
+      //window.print();
+      //setTimeout(() => { document.getElementById(areaId).classList.remove('cetak-aktif'); }, 500);
+    //}
     function cetakLaporan(areaId) {
+      const tgl = new Date();
+      const optionsSingkat = { year: 'numeric', month: 'long', day: 'numeric' };
+      document.querySelectorAll('.tanggalCetakSingkat').forEach(el => el.innerText = tgl.toLocaleDateString('id-ID', optionsSingkat));
+
+      const originalTitle = document.title;
+      if (areaId === 'tab-laporan-nilai') {
+        const namaSiswa = document.getElementById('lblLapSiswaNama').innerText.trim().replace(/\s+/g, '_');
+        const sem = document.getElementById('lblLapSemester').innerText.trim();
+        document.title = `Rapor_${namaSiswa}_Sem_${sem}`;
+      }
+
       document.getElementById(areaId).classList.add('cetak-aktif');
       window.print();
-      setTimeout(() => { document.getElementById(areaId).classList.remove('cetak-aktif'); }, 500);
+      setTimeout(() => {
+        document.getElementById(areaId).classList.remove('cetak-aktif');
+        document.title = originalTitle;
+      }, 500);
     }
 
     // FUNGSI CRUD SISWA, KELAS, PENDIDIK TETAP SAMA SEPERTI SEBELUMNYA. 
@@ -1688,7 +1745,9 @@
       const kelasSiswa = dataKelasArr.find(k => k.nama === siswa.kelas);
       const tingkat = kelasSiswa ? Number(kelasSiswa.tingkat) : 0;
       const angkaRomawi = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
-      return tingkat === 6 ? 'Lulus.' : (angkaRomawi[tingkat + 1] ? `Naik ke kelas ${angkaRomawi[tingkat + 1]}.` : '');
+      //return tingkat === 6 ? 'Lulus.' : (angkaRomawi[tingkat + 1] ? `Naik ke kelas ${angkaRomawi[tingkat + 1]}.` : '');
+      const statusTeks = tingkat === 6 ? 'Lulus.' : (angkaRomawi[tingkat + 1] ? `Naik ke kelas ${angkaRomawi[tingkat + 1]}.` : '');
+      return `Berdasarkan seluruh pencapaian hasil belajar semester 1 dan 2, Peserta didik dinyatakan:\n${statusTeks}`;
     }
 
     function loadCatatanRaporAbsensi() {
