@@ -123,6 +123,20 @@
       }
       .val-akhir-cell { background-color: transparent !important; font-size: 10pt !important; }
       .rapor-ttd-block { page-break-inside: avoid; break-inside: avoid; margin-top: 18px; font-size: 10pt; }
+
+      /* Penyesuaian khusus agar Format Lengkap (banyak kolom) muat di A4 Portrait */
+      .rapor-table.format-lengkap th, 
+      .rapor-table.format-lengkap td {
+        padding: 4px 4px !important;
+        font-size: 8.5pt !important;
+      }
+      .rapor-table.format-lengkap .grade-component-value {
+        min-width: 36px !important;
+        width: 38px !important;
+      }
+      .rapor-table.format-lengkap .grade-note {
+        min-width: 140px !important;
+      }
     }
   </style>
 </head>
@@ -1963,31 +1977,65 @@
 
       function renderNilaiRapor() {
         if(!nilaiRaporLoaded || !komponenRaporLoaded) return;
+        const tableEl = thead.closest('table');
+        
         if(formatLap === 'lengkap') {
-          thead.innerHTML = `<tr><th width="6%">No</th><th width="28%">Mata Pelajaran</th>${komponenRapor.map(component => `<th class="text-center">${escapeHtml(component.nama)}</th>`).join('')}<th width="10%" class="text-center fw-bold">Nilai Akhir</th><th>Capaian Kompetensi</th></tr>`;
+          tableEl.classList.add('format-lengkap');
+          thead.innerHTML = `
+            <tr>
+              <th width="4%">No</th>
+              <th width="22%">Mata Pelajaran</th>
+              ${komponenRapor.map(component => `<th class="text-center">${escapeHtml(component.nama)}</th>`).join('')}
+              <th width="8%" class="text-center fw-bold">Nilai<br>Akhir</th>
+              <th>Capaian Kompetensi</th>
+            </tr>`;
         } else {
-          thead.innerHTML = '<tr><th width="6%">No</th><th width="30%">Mata Pelajaran</th><th width="10%" class="text-center fw-bold">Nilai<br>Akhir</th><th>Capaian Kompetensi</th></tr>';
+          tableEl.classList.remove('format-lengkap');
+          thead.innerHTML = `
+            <tr>
+              <th width="6%">No</th>
+              <th width="30%">Mata Pelajaran</th>
+              <th width="10%" class="text-center fw-bold">Nilai<br>Akhir</th>
+              <th>Capaian Kompetensi</th>
+            </tr>`;
         }
+
         tbody.innerHTML = '';
         dataMapelArr.forEach((m, index) => {
           const dataNilai = nilaiRapor.find(n => n.mapel === m.nama);
-          // Bulatkan nilai akhir tanpa desimal jika bilangan bulat, atau 2 desimal jika pecahan
           const rawAkhir = dataNilai ? Number(dataNilai.akhir) : null;
           const valAkhir = rawAkhir !== null ? (Number.isInteger(rawAkhir) ? rawAkhir : rawAkhir.toFixed(2)) : '-';
           const kompetensi = escapeHtml(dataNilai ? dataNilai.kompetensi : '');
+
           if(formatLap === 'lengkap') {
             const cellsKomponen = komponenRapor.map(component => {
               const score = dataNilai && dataNilai.komponen
                 ? dataNilai.komponen.find(item => String(item.id) === String(component.id))
                 : null;
-              const value = score && score.nilai !== '' && score.nilai !== null && score.nilai !== undefined
-                ? Number(score.nilai)
-                : '-';
+              let value = '-';
+              if (score && score.nilai !== '' && score.nilai !== null && score.nilai !== undefined) {
+                const numScore = Number(score.nilai);
+                value = Number.isInteger(numScore) ? numScore : numScore.toFixed(2);
+              }
               return `<td class="grade-component-value text-center">${value}</td>`;
             }).join('');
-            tbody.innerHTML += `<tr><td class="text-center">${index + 1}</td><td class="text-start">${escapeHtml(m.nama)}</td>${cellsKomponen}<td class="text-center fw-bold val-akhir-cell">${valAkhir}</td><td class="grade-note">${kompetensi || '-'}</td></tr>`;
+
+            tbody.innerHTML += `
+              <tr>
+                <td class="text-center">${index + 1}</td>
+                <td class="text-start">${escapeHtml(m.nama)}</td>
+                ${cellsKomponen}
+                <td class="text-center fw-bold val-akhir-cell">${valAkhir}</td>
+                <td class="grade-note">${kompetensi || '-'}</td>
+              </tr>`;
           } else {
-            tbody.innerHTML += `<tr><td class="text-center">${index + 1}</td><td class="text-start">${escapeHtml(m.nama)}</td><td class="text-center fw-bold val-akhir-cell">${valAkhir}</td><td class="grade-note">${kompetensi || '-'}</td></tr>`;
+            tbody.innerHTML += `
+              <tr>
+                <td class="text-center">${index + 1}</td>
+                <td class="text-start">${escapeHtml(m.nama)}</td>
+                <td class="text-center fw-bold val-akhir-cell">${valAkhir}</td>
+                <td class="grade-note">${kompetensi || '-'}</td>
+              </tr>`;
           }
         });
       }
