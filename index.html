@@ -43,21 +43,20 @@
     body.role-guru .admin-only { display: none !important; }
     body.role-admin .guru-only {display: none !important;}
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-    /* Sembunyikan elemen khusus cetak saat di tampilan web */
-    /*.rapor-cover-print, .rapor-footer-print { display: none; }*/
-
+    
     /* CSS KHUSUS CETAK LAPORAN */
     /* Styling Rapor agar rapi baik di layar web maupun saat dicetak */
     .rapor-cover-print, .rapor-footer-print { display: none; }
     .rapor-table th, .rapor-table td {
       border: 1px solid #dee2e6;
-      padding: 8px 10px;
+      padding: 0.6rem 0.75rem;
+      /*padding: 8px 10px;*/
     }
     .rapor-table thead th {
-      background-color: #f1e6ec;
+      background-color: #f8f9fa;
+      /*background-color: #f1e6ec;*/
       text-align: center;
-      font-weight: bold;
+      font-weight: 700;
     }
     .rapor-section-box {
       border: 1px solid #dee2e6;
@@ -66,15 +65,18 @@
       background-color: #fff;
     }
     .rapor-section-header {
-      background-color: #f1e6ec;
+      background-color: #f8f9fa;
+      /*background-color: #f1e6ec;*/
       border-bottom: 1px solid #dee2e6;
-      padding: 6px 10px;
-      font-weight: bold;
-      font-size: 0.95rem;
+      padding: 0.5rem 0.75rem;
+      /*padding: 6px 10px;*/
+      font-weight: 700;
+      font-size: 1rem;
     }
     .rapor-section-body {
-      padding: 8px 10px;
-      font-size: 0.95rem;
+      /*padding: 8px 10px;*/
+      padding: 0.6rem 0.75rem;
+      font-size: 1rem;
       min-height: 48px;
     }
 
@@ -168,6 +170,15 @@
       }
       .rapor-table.format-lengkap .grade-note {
         min-width: 140px !important;
+      }
+      /* Tambahkan di dalam @media print */
+      #kopLaporanNilai, #kopLaporanNilai td {
+        font-size: 9.5pt !important;
+        padding-top: 1px !important;
+        padding-bottom: 1px !important;
+      }
+      #cetakKeputusanRapor {
+        font-size: 9.5pt !important;
       }
     }
   </style>
@@ -462,21 +473,21 @@
               </div>
               
               <!-- IDENTITAS SISWA (2 KOLOM SEPERTI GAMBAR) -->
-              <div class="row mb-3" id="kopLaporanNilai" style="display:none; font-size: 9.5pt;">
+              <div class="row mb-3" id="kopLaporanNilai" style="display:none;">
                 <div class="col-7">
-                  <table class="table-sm table-borderless w-100">
-                    <tr><td width="110px" class="fw-bold py-0">Nama Siswa</td><td class="py-0">: <span class="fw-bold text-uppercase" id="lblLapSiswaNama">-</span></td></tr>
-                    <tr><td class="fw-bold py-0">NISN</td><td class="py-0">: <span id="lblLapSiswaNISN">-</span></td></tr>
-                    <tr><td class="fw-bold py-0">Sekolah</td><td class="py-0">: SDN PADAWARAS</td></tr>
-                    <tr><td class="fw-bold py-0">Alamat</td><td class="py-0">: Kp. Padawaras</td></tr>
+                  <table class="table-sm table-borderless w-100 mb-0">
+                    <tr><td width="120px" class="fw-bold py-1">Nama Siswa</td><td class="py-1">: <span class="fw-bold text-uppercase" id="lblLapSiswaNama">-</span></td></tr>
+                    <tr><td class="fw-bold py-1">NISN</td><td class="py-1">: <span id="lblLapSiswaNISN">-</span></td></tr>
+                    <tr><td class="fw-bold py-1">Sekolah</td><td class="py-1">: SDN PADAWARAS</td></tr>
+                    <tr><td class="fw-bold py-1">Alamat</td><td class="py-1">: Kp. Padawaras</td></tr>
                   </table>
                 </div>
                 <div class="col-5">
-                  <table class="table-sm table-borderless w-100">
-                    <tr><td width="110px" class="fw-bold py-0">Kelas</td><td class="py-0">: <span id="lblLapKelas">-</span></td></tr>
-                    <tr><td class="fw-bold py-0">Fase</td><td class="py-0">: <span id="lblLapFase">-</span></td></tr>
-                    <tr><td class="fw-bold py-0">Semester</td><td class="py-0">: <span id="lblLapSemester">-</span></td></tr>
-                    <tr><td class="fw-bold py-0">Tahun Ajaran</td><td class="py-0">: <span id="lblLapTahun">-</span></td></tr>
+                  <table class="table-sm table-borderless w-100 mb-0">
+                    <tr><td width="120px" class="fw-bold py-1">Kelas</td><td class="py-1">: <span id="lblLapKelas">-</span></td></tr>
+                    <tr><td class="fw-bold py-1">Fase</td><td class="py-1">: <span id="lblLapFase">-</span></td></tr>
+                    <tr><td class="fw-bold py-1">Semester</td><td class="py-1">: <span id="lblLapSemester">-</span></td></tr>
+                    <tr><td class="fw-bold py-1">Tahun Ajaran</td><td class="py-1">: <span id="lblLapTahun">-</span></td></tr>
                   </table>
                 </div>
               </div>
@@ -540,9 +551,11 @@
                 </div>
 
                 <!-- KOTAK KEPUTUSAN KENAIKAN KELAS -->
-                <div class="rapor-section-box mt-3 p-2">
-                  <div class="mb-1" style="font-size: 9.5pt;">Keputusan :</div>
-                  <div id="cetakKeputusanRapor" style="font-size: 9.5pt; white-space: pre-line;">-</div>
+                <div class="rapor-section-box mt-3">
+                  <div class="rapor-section-header">Keputusan</div>
+                  <!--<div class="mb-1" style="font-size: 9.5pt;">Keputusan :</div>-->
+                  <div class="rapor-section-body" id="cetakKeputusanRapor">-</div>
+                  <!--<div id="cetakKeputusanRapor" style="font-size: 9.5pt; white-space: pre-line;">-</div>-->
                   <!--<div class="fw-bold" id="cetakKeputusanRapor" style="font-size: 10pt;">-</div>-->
                 </div>
               </div>
