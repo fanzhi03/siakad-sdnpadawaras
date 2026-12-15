@@ -1957,7 +1957,28 @@
       if (t === 5 || t === 6) return 'C';
       return '-';
     }
-
+    // Helper: Render Keputusan Box (Hanya muncul di Semester 2 / Genap)
+    function renderKeputusan(kelas, semester) {
+      // Jika Semester Ganjil (1), jangan tampilkan kotak kenaikan kelas / kelulusan
+      if (semester === 'Ganjil' || String(semester) === '1') {
+        return '';
+      }
+      const k = parseInt(kelas);
+      let keputusanText = '';
+      if (k === 6) {
+        keputusanText = 'Berdasarkan pencapaian seluruh kompetensi, peserta didik dinyatakan: <b>LULUS</b> dari satuan pendidikan.';
+      } else {
+        const nextKelas = k + 1;
+        const nextKelasTerbilang = getTerbilangKelas(nextKelas);
+        keputusanText = `Berdasarkan pencapaian seluruh kompetensi, peserta didik dinyatakan: <b>Naik ke kelas ${nextKelas} (${nextKelasTerbilang})</b>.`;
+      }
+      return `
+      <div style="border: 1px solid #000; padding: 8px 10px; margin-top: 10px; font-size: 9pt;">
+      <div style="font-weight: bold; text-decoration: underline; margin-bottom: 3px;">Keputusan:</div>
+      <div>${keputusanText}</div>
+      </div>
+      `;
+    }
     function generateLaporanNilai() {
       const idSiswa = document.getElementById('lapNilaiSiswa').value;
       const semesterPilih = document.getElementById('lapNilaiSemester').value;
