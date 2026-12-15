@@ -2149,8 +2149,10 @@
       outputTanggapan.style.whiteSpace = 'pre-line';
 
       // Keputusan
+      // Keputusan
       const kotakKeputusan = document.getElementById('cetakKeputusanRapor').parentElement;
-      if (document.getElementById('lapNilaiSemester').value === 'Ganjil') {
+      const semText = document.getElementById('lapNilaiSemester').value || document.getElementById('lapNilaiSemesterDisplay').innerText.trim();
+      if (semText === 'Ganjil') {
         kotakKeputusan.style.display = 'none';
       } else {
         kotakKeputusan.style.display = 'block';
