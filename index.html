@@ -112,7 +112,7 @@
           <h2>Data Siswa</h2>
           <div class="no-print d-flex gap-2">
             <!-- Tombol Kenaikan Kelas Baru -->
-            <button class="btn btn-outline-warning guru-only" onclick="openModalKenaikan()" title="Kenaikan Kelas / Kelulusan"><i class="fas fa-level-up-alt"></i></button>
+            <button class="btn btn-outline-warning" onclick="openModalKenaikan()" title="Kenaikan Kelas / Kelulusan"><i class="fas fa-level-up-alt"></i></button>
             
             <button class="btn btn-outline-info" onclick="exportSiswaCSV()" title="Unduh Data Siswa"><i class="fas fa-download"></i></button>
             <button class="btn btn-outline-primary admin-only" onclick="openModalImportSiswa()" title="Unggah Data Dapodik"><i class="fas fa-upload"></i></button>
@@ -533,7 +533,7 @@
     </div>
   </div>
   <!-- MODAL KENAIKAN KELAS MASSAL -->
-  <div class="modal fade guru-only" id="kenaikanModal" tabindex="-1">
+  <div class="modal fade" id="kenaikanModal" tabindex="-1">
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header bg-warning text-dark">
