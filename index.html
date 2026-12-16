@@ -354,8 +354,14 @@
               <h5 class="fw-bold mb-0 text-primary" id="titleFormNilai">Input Nilai</h5>
               <small class="text-muted" id="subtitleFormNilai"></small>
             </div>
-            <button class="btn btn-success no-print" onclick="simpanSemuaNilai()"><i class="fas fa-save me-1"></i> Simpan Nilai</button>
+            <div class="d-flex flex-wrap gap-2 no-print">
+              <button type="button" class="btn btn-outline-success" id="btnEksporNilaiExcel" onclick="exportNilaiExcel()" disabled><i class="fas fa-file-excel me-1"></i> Ekspor Excel</button>
+              <button type="button" class="btn btn-outline-primary" id="btnImporNilaiExcel" onclick="document.getElementById('fileImportNilaiExcel').click()" disabled><i class="fas fa-upload me-1"></i> Impor Excel</button>
+              <input type="file" id="fileImportNilaiExcel" accept=".xlsx,.xls" hidden onchange="importNilaiExcel(event)">
+              <button class="btn btn-success" onclick="simpanSemuaNilai()"><i class="fas fa-save me-1"></i> Simpan Nilai</button>
+            </div>
           </div>
+          <small class="text-muted no-print d-block mb-3">Gunakan file hasil ekspor sebagai template. Saat impor, jangan ubah judul kolom dan pastikan kelas, mapel, semester, serta tahun ajaran sama; nilai akhir dihitung otomatis.</small>
           <div class="border rounded p-3 mb-3 no-print admin-only">
             <div class="d-flex justify-content-between align-items-center mb-2">
               <div><h6 class="fw-bold mb-0">Komponen Nilai</h6><small class="text-muted">Berlaku untuk semua mata pelajaran di kelas dan periode ini. Nilai akhir adalah rata-rata komponen aktif.</small></div>
@@ -863,6 +869,7 @@
     let dataSiswaArr = [], dataKelasArr = [], dataGuruArr = [], dataMapelArr = [];
     let periodeAkademikAktif = { semester: 'Ganjil', tahun: '2026/2027' };
     let komponenNilaiAktif = [];
+    let nilaiDataContextAktif = '';
     let catatanRaporAbsensi = { kokurikulerItems: [], ekstrakurikulerItems: [] };
     let modalSiswa, modalKelas, modalGuru, modalDetailSiswa, modalDetailGuru, modalDetailSiswaKelas, modalMapel;
 
@@ -1060,6 +1067,8 @@
 
       if(!kelasPilih || !mapelPilih || !tahunPilih) return Swal.fire('Perhatian', 'Harap isi Kelas, Mapel, Semester, dan Tahun Ajaran!', 'warning');
 
+      nilaiDataContextAktif = '';
+      setTombolExcelNilaiAktif(false);
       document.getElementById('areaTabelNilai').style.display = 'block';
       document.getElementById('titleFormNilai').innerText = `Input Nilai - ${kelasPilih}`;
       document.getElementById('subtitleFormNilai').innerText = `${mapelPilih} | Sem. ${semesterPilih} | TA ${tahunPilih}`;
@@ -1105,6 +1114,13 @@
 
     function renderTabelNilaiSiswa(nilaiTersimpan, kelasPilih) {
       const tbody = document.getElementById('tbodyNilai');
+      nilaiDataContextAktif = JSON.stringify([
+        kelasPilih,
+        document.getElementById('selectMapelNilai').value,
+        document.getElementById('selectSemesterNilai').value,
+        document.getElementById('inputTahunNilai').value
+      ]);
+      setTombolExcelNilaiAktif(true);
       const siswaDiKelas = dataSiswaArr.filter(s => s.kelas === kelasPilih && s.status === 'Aktif');
       tbody.innerHTML = '';
       if(siswaDiKelas.length === 0) { tbody.innerHTML = `<tr><td colspan="${5 + komponenNilaiAktif.length}" class="text-center text-danger">Tidak ada siswa aktif di kelas ini.</td></tr>`; return; }
@@ -1256,6 +1272,201 @@
       if(gradesData.length === 0) return Swal.fire('Kosong', 'Isi nilai minimal satu siswa terlebih dahulu.', 'info');
       Swal.fire({ title: 'Menyimpan...', didOpen: () => { Swal.showLoading() } });
       google.script.run.withSuccessHandler((res) => { Swal.fire('Berhasil!', res.message, 'success'); loadFormNilai(); }).withFailureHandler(err => Swal.fire('Error', err.message, 'error')).saveGradesBatch(gradesData, sessionToken);
+    }
+
+    function exportNilaiExcel() {
+      const context = {
+        kelas: document.getElementById('selectKelasNilai').value,
+        mapel: document.getElementById('selectMapelNilai').value,
+        semester: document.getElementById('selectSemesterNilai').value,
+        tahun: document.getElementById('inputTahunNilai').value
+      };
+      const rows = Array.from(document.querySelectorAll('#tbodyNilai tr[data-idsiswa]'));
+      if (nilaiDataContextAktif !== JSON.stringify([context.kelas, context.mapel, context.semester, context.tahun])) {
+        return Swal.fire('Muat ulang data nilai', 'Klik Tampilkan untuk memuat konteks nilai yang dipilih sebelum ekspor.', 'warning');
+      }
+      if (!context.kelas || !context.mapel || rows.length === 0) {
+        return Swal.fire('Data belum tersedia', 'Tampilkan data nilai sebelum mengekspor ke Excel.', 'warning');
+      }
+
+      const componentHeaders = komponenNilaiAktif.map(component => `Komponen: ${component.nama} [${component.id}]`);
+      const worksheetData = [
+        ['Kelas', context.kelas],
+        ['Mata Pelajaran', context.mapel],
+        ['Semester', context.semester],
+        ['Tahun Ajaran', context.tahun],
+        [],
+        ['ID Siswa', 'NISN', 'Nama Siswa', ...componentHeaders, 'Nilai Akhir', 'Catatan Kompetensi']
+      ];
+      rows.forEach(row => {
+        worksheetData.push([
+          row.dataset.idsiswa,
+          row.cells[1].innerText.trim(),
+          row.dataset.namasiswa,
+          ...Array.from(row.querySelectorAll('.val-komponen')).map(input => input.value.trim()),
+          row.querySelector('.val-akhir').innerText.trim(),
+          row.querySelector('.val-kompetensi').value.trim()
+        ]);
+      });
+
+      const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
+      worksheet['!cols'] = [{ wch: 20 }, { wch: 18 }, { wch: 30 },
+        ...komponenNilaiAktif.map(() => ({ wch: 20 })), { wch: 15 }, { wch: 40 }];
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Nilai');
+      const filename = `Nilai_${context.kelas}_${context.mapel}_${context.semester}_${context.tahun}`
+        .replace(/[\\/:*?"<>|]/g, '-');
+      XLSX.writeFile(workbook, `${filename}.xlsx`);
+    }
+
+    function importNilaiExcel(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const fileInput = event.target;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const workbook = XLSX.read(reader.result, { type: 'array' });
+          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          if (!sheet) throw new Error('Lembar kerja nilai tidak ditemukan.');
+          const worksheetData = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: '' });
+          prosesDataImporNilai(worksheetData);
+        } catch (error) {
+          Swal.fire('Gagal membaca Excel', error.message, 'error');
+        } finally {
+          fileInput.value = '';
+        }
+      };
+      reader.onerror = () => {
+        fileInput.value = '';
+        Swal.fire('Gagal membaca Excel', 'File tidak dapat dibuka.', 'error');
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function prosesDataImporNilai(worksheetData) {
+      const context = {
+        kelas: document.getElementById('selectKelasNilai').value,
+        mapel: document.getElementById('selectMapelNilai').value,
+        semester: document.getElementById('selectSemesterNilai').value,
+        tahun: document.getElementById('inputTahunNilai').value
+      };
+      if (nilaiDataContextAktif !== JSON.stringify([context.kelas, context.mapel, context.semester, context.tahun])) {
+        return Swal.fire('Muat ulang data nilai', 'Klik Tampilkan untuk memuat konteks nilai yang dipilih sebelum impor.', 'warning');
+      }
+      const metadata = worksheetData.slice(0, 4).map(row => [
+        String((row || [])[0] || '').trim(),
+        String((row || [])[1] || '').trim()
+      ]);
+      const expectedMetadata = [
+        ['Kelas', context.kelas],
+        ['Mata Pelajaran', context.mapel],
+        ['Semester', context.semester],
+        ['Tahun Ajaran', context.tahun]
+      ];
+      if (!context.kelas || !context.mapel || worksheetData.length < 6 ||
+          expectedMetadata.some((item, index) => metadata[index][0] !== item[0] || metadata[index][1] !== item[1])) {
+        return Swal.fire('Format Excel tidak sesuai', 'Gunakan file ekspor nilai untuk kelas, mata pelajaran, semester, dan tahun ajaran yang sedang dipilih.', 'error');
+      }
+
+      if (!Array.isArray(worksheetData[5])) {
+        return Swal.fire('Format Excel tidak sesuai', 'Baris judul kolom tidak ditemukan pada file.', 'error');
+      }
+      const headers = worksheetData[5].map(value => String(value || '').trim());
+      const componentColumns = new Map();
+      headers.forEach((header, index) => {
+        const match = header.match(/^Komponen:.*\[([^\]]+)\]$/);
+        if (match) {
+          if (componentColumns.has(match[1])) componentColumns.set(match[1], -1);
+          else componentColumns.set(match[1], index);
+        }
+      });
+      if (headers[0] !== 'ID Siswa' || headers[1] !== 'NISN' || headers[2] !== 'Nama Siswa' ||
+          !headers.includes('Nilai Akhir') || !headers.includes('Catatan Kompetensi') ||
+          komponenNilaiAktif.some(component => componentColumns.get(String(component.id)) === undefined || componentColumns.get(String(component.id)) < 0) ||
+          componentColumns.size !== komponenNilaiAktif.length) {
+        return Swal.fire('Format kolom tidak sesuai', 'Kolom komponen pada file harus sama dengan komponen nilai aktif.', 'error');
+      }
+
+      const siswaAktif = new Map(dataSiswaArr
+        .filter(student => student.kelas === context.kelas && student.status === 'Aktif')
+        .map(student => [String(student.id), student]));
+      const processedIds = new Set();
+      const gradesData = [];
+      for (let index = 6; index < worksheetData.length; index++) {
+        const row = worksheetData[index] || [];
+        const idSiswa = String(row[0] || '').trim();
+        const nisn = String(row[1] || '').trim().replace(/^'/, '');
+        if (!idSiswa && !nisn && row.every(value => String(value || '').trim() === '')) continue;
+        const student = siswaAktif.get(idSiswa);
+        if (!student || String(student.nisn || '').trim().replace(/^'/, '') !== nisn) {
+          return Swal.fire('Data siswa tidak sesuai', `Baris ${index + 1}: ID siswa atau NISN tidak cocok dengan siswa aktif di kelas ini.`, 'error');
+        }
+        if (processedIds.has(idSiswa)) {
+          return Swal.fire('Data siswa duplikat', `Baris ${index + 1}: siswa tercantum lebih dari satu kali.`, 'error');
+        }
+        processedIds.add(idSiswa);
+
+        const komponen = [];
+        for (const component of komponenNilaiAktif) {
+          const value = row[componentColumns.get(String(component.id))];
+          const text = String(value === null || value === undefined ? '' : value).trim();
+          if (!text) {
+            komponen.push({ id: component.id, nilai: '' });
+            continue;
+          }
+          if (typeof value !== 'number' && !/^\d+(?:[.,]\d+)?$/.test(text)) {
+            return Swal.fire('Nilai tidak valid', `Baris ${index + 1}: nilai harus berupa angka antara 0 sampai 100.`, 'error');
+          }
+          const score = typeof value === 'number' ? value : Number(text.replace(',', '.'));
+          if (!Number.isFinite(score) || score < 0 || score > 100) {
+            return Swal.fire('Nilai tidak valid', `Baris ${index + 1}: nilai harus berupa angka antara 0 sampai 100.`, 'error');
+          }
+          komponen.push({ id: component.id, nilai: score });
+        }
+        const kompetensi = String(row[headers.indexOf('Catatan Kompetensi')] || '').trim();
+        if (komponen.every(component => component.nilai === '') && !kompetensi) continue;
+        if (komponen.every(component => component.nilai === '')) {
+          return Swal.fire('Nilai belum diisi', `Baris ${index + 1}: isi minimal satu komponen nilai untuk siswa yang memiliki catatan.`, 'warning');
+        }
+        gradesData.push({
+          id_siswa: student.id,
+          nama: student.nama,
+          kelas: context.kelas,
+          mapel: context.mapel,
+          semester: context.semester,
+          tahun: context.tahun,
+          komponen,
+          kompetensi
+        });
+      }
+
+      if (gradesData.length === 0) {
+        return Swal.fire('Tidak ada nilai untuk diimpor', 'File tidak memuat nilai atau catatan yang dapat disimpan.', 'info');
+      }
+      Swal.fire({
+        title: 'Impor nilai dari Excel?',
+        text: `${gradesData.length} data siswa akan disimpan. Nilai pada komponen yang diisi akan diperbarui.`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Impor dan Simpan',
+        cancelButtonText: 'Batal'
+      }).then(result => {
+        if (!result.isConfirmed) return;
+        Swal.fire({ title: 'Menyimpan nilai...', didOpen: () => Swal.showLoading(), allowOutsideClick: false });
+        google.script.run
+          .withSuccessHandler(response => {
+            Swal.fire('Berhasil!', response.message, 'success');
+            loadFormNilai();
+          })
+          .withFailureHandler(error => Swal.fire('Gagal mengimpor nilai', error.message, 'error'))
+          .saveGradesBatch(gradesData, sessionToken);
+      });
+    }
+
+    function setTombolExcelNilaiAktif(enabled) {
+      document.getElementById('btnEksporNilaiExcel').disabled = !enabled;
+      document.getElementById('btnImporNilaiExcel').disabled = !enabled;
     }
 
     // ================= FUNGSI LAPORAN =================
