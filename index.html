@@ -244,7 +244,7 @@
       .rapor-cover-print {
         display: flex !important;
         flex-direction: column;
-        justify-content: space-between;
+        justify-content: flex-start;
         align-items: center;
         text-align: center;
         box-sizing: border-box !important;
@@ -256,9 +256,10 @@
         break-inside: avoid;
       }
       .rapor-cover-print .cover-title { font-size: 15pt; font-weight: bold; line-height: 1.4; letter-spacing: 0.5px; }
-      .rapor-cover-print .cover-logo { width: 130px; height: auto; margin: 12mm auto 8mm auto; }
+      .rapor-cover-print .cover-logo { width: 130px; height: auto; margin: 8mm auto 4mm auto; }
       .rapor-cover-print .cover-school { font-size: 14pt; font-weight: bold; margin-bottom: 4px; }
       .rapor-cover-print .cover-address { font-size: 10.5pt; }
+      .rapor-cover-print .cover-student { margin-top: 12mm; }
       .rapor-cover-print .cover-box-label { font-size: 10.5pt; margin-bottom: 4px; }
       .rapor-cover-print .cover-box-val { font-size: 12pt; font-weight: bold; margin-bottom: 14px; }
       .rapor-cover-print .cover-footer { flex-shrink: 0; margin-top: 8mm; font-size: 12pt; font-weight: bold; line-height: 1.4; }
@@ -618,7 +619,7 @@
                   <div class="cover-school">SDN PADAWARAS</div>
                   <div class="cover-address">Kp. Padawaras</div>
                 </div>
-                <div>
+                <div class="cover-student">
                   <div class="cover-box-label">NAMA PESERTA DIDIK</div>
                   <div class="cover-box-val" id="coverSiswaNama">-</div>
                   <div class="cover-box-label">NOMOR INDUK / NISN</div>
