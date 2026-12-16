@@ -248,21 +248,21 @@
         align-items: center;
         text-align: center;
         box-sizing: border-box !important;
-        height: 245mm;
-        min-height: 245mm;
-        padding: 12mm 10mm;
+        height: 256mm;
+        min-height: 256mm;
+        padding: 18mm 10mm 0;
         page-break-after: always;
         break-after: page;
         break-inside: avoid;
       }
-      .rapor-cover-print .cover-title { font-size: 15pt; font-weight: bold; line-height: 1.4; letter-spacing: 0.5px; }
-      .rapor-cover-print .cover-logo { width: 130px; height: auto; margin: 8mm auto 4mm auto; }
+      .rapor-cover-print .cover-title { margin-bottom: 25mm; font-size: 15pt; font-weight: bold; line-height: 1.2; letter-spacing: 0.5px; }
+      .rapor-cover-print .cover-logo { display: block; width: 45mm; height: 45mm; object-fit: contain; margin: 0 auto 20mm; }
       .rapor-cover-print .cover-school { font-size: 14pt; font-weight: bold; margin-bottom: 4px; }
       .rapor-cover-print .cover-address { font-size: 10.5pt; }
-      .rapor-cover-print .cover-student { margin-top: 12mm; }
+      .rapor-cover-print .cover-student { margin-top: 35mm; }
       .rapor-cover-print .cover-box-label { font-size: 10.5pt; margin-bottom: 4px; }
-      .rapor-cover-print .cover-box-val { font-size: 12pt; font-weight: bold; margin-bottom: 14px; }
-      .rapor-cover-print .cover-footer { flex-shrink: 0; margin-top: 8mm; font-size: 12pt; font-weight: bold; line-height: 1.4; }
+      .rapor-cover-print .cover-box-val { font-size: 12pt; font-weight: bold; margin-bottom: 8px; }
+      .rapor-cover-print .cover-footer { flex-shrink: 0; margin-top: 30mm; font-size: 12pt; font-weight: bold; line-height: 1.4; }
 
       /* Tabel Rapor Standar */
       .rapor-table, .rapor-table th, .rapor-table td {
@@ -614,7 +614,7 @@
                   SEKOLAH DASAR<br>
                   ( SD )
                 </div>
-                <div>
+                <div class="cover-school-block">
                   <img src="Kementerian Pendidikan Logo - Colored - 512x512 - zonalogo.com.png" alt="Logo Tut Wuri Handayani" class="cover-logo">
                   <div class="cover-school">SDN PADAWARAS</div>
                   <div class="cover-address">Kp. Padawaras</div>
