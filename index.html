@@ -12,6 +12,7 @@
     body { background-color: #f4f6f9; font-family: 'Segoe UI', sans-serif; overflow-x: hidden; }
     #login-screen { height: 100vh; display: flex; align-items: center; justify-content: center; background: #2c3e50; }
     .login-card { width: 100%; max-width: 400px; padding: 2rem; border-radius: 10px; background: white; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+    #login-screen .login-card h3 .login-logo { display: inline-block !important; width: 42px !important; height: 42px !important; max-width: 42px !important; max-height: 42px !important; object-fit: contain; vertical-align: middle; margin-right: 4px; }
     #app-screen { display: none; }
     .sidebar { height: 100vh; width: 250px; position: fixed; top: 0; left: 0; background-color: #343a40; padding-top: 20px; transition: 0.3s; z-index: 1000; overflow-y: auto; }
     .sidebar .user-info { text-align: center; color: #a8b2bc; margin-bottom: 20px; font-size: 14px; border-bottom: 1px solid #4f5962; padding-bottom: 15px; }
@@ -188,8 +189,7 @@
   <!-- ================= LAYAR LOGIN ================= -->
   <div id="login-screen">
     <div class="login-card">
-      <!--<h3 class="text-center mb-2"><i class="fas fa-school text-success"></i> SIAKAD</h3>-->
-      <h3 class="text-center mb-2"><img src="Kementerian Pendidikan Logo - Colored - 512x512 - zonalogo.com.png" alt="Logo Kementerian Pendidikan" class="login-logo"> SIAKAD</h3>
+      <h3 class="text-center mb-2"><img src="Kementerian Pendidikan Logo - Colored - 512x512 - zonalogo.com.png" alt="Logo Kementerian Pendidikan" class="login-logo" width="42" height="42" style="width: 42px; height: 42px; max-width: 42px; max-height: 42px;"> SIAKAD</h3>
       <h5 class="text-center mb-4 text-muted">SD Negeri Padawaras</h5>
       <form id="loginForm" onsubmit="prosesLogin(event)">
         <div class="mb-3"><label>Username</label><div class="input-group"><span class="input-group-text"><i class="fas fa-user"></i></span><input type="text" class="form-control" id="username" required></div></div>
