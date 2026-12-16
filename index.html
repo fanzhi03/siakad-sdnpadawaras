@@ -23,6 +23,18 @@
     .sidebar a i { margin-right: 10px; width: 20px; text-align: center; }
     .content { margin-left: 250px; padding: 30px; transition: 0.3s; }
     .mobile-topbar, .mobile-menu-close, .sidebar-backdrop { display: none; }
+    .page-toolbar-actions { display: flex; align-items: center; gap: 10px; }
+    .page-toolbar-actions .search-box { margin: 0; }
+    .table-actions { display: flex; justify-content: center; align-items: center; gap: 6px; white-space: nowrap; }
+    .table-actions .btn { margin: 0 !important; }
+    .class-report-toolbar { width: 50%; min-width: 320px; }
+    .class-report-table { min-width: 620px; }
+    .grade-entry-table { min-width: 920px; }
+    .grade-entry-table th:last-child, .grade-entry-table td:last-child { min-width: 240px; }
+    .grade-entry-table .val-kompetensi { min-width: 230px; }
+    .attendance-entry-table { min-width: 760px; }
+    .attendance-entry-table th:last-child, .attendance-entry-table td:last-child { min-width: 280px; }
+    .attendance-entry-table .val-catatan { min-width: 260px; }
     .page-section { display: none; }
     .page-section.active { display: block; animation: fadeIn 0.5s; }
     .stat-card { border-radius: 10px; padding: 20px; color: white; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
@@ -55,6 +67,7 @@
       .sidebar a i { margin-right: 7px; width: 18px; }
       .content { margin-left: 180px; padding: 20px; }
       .search-box { width: 190px; }
+      .class-report-toolbar { min-width: 0; }
     }
 
     @media (max-width: 767.98px) {
@@ -111,12 +124,31 @@
       .content h2 { font-size: 1.45rem; }
       .content .d-flex.justify-content-between.align-items-center { flex-wrap: wrap; gap: 10px; }
       .search-box { width: 100%; max-width: 100%; margin: 0; }
+      .page-toolbar-actions { width: 100%; flex-wrap: wrap; align-items: stretch; }
+      .page-toolbar-actions .search-box { flex: 1 1 100%; }
+      .page-toolbar-actions .btn { align-self: flex-start; }
       #page-siswa > .d-flex > .no-print { width: 100%; flex-wrap: wrap; }
       #page-siswa > .d-flex > .no-print .search-box { flex: 1 1 100%; order: 10; }
+      .report-print-toolbar { gap: 10px; }
+      .class-report-toolbar { width: 100%; min-width: 0; flex-direction: column; align-items: stretch !important; gap: 6px; }
+      .class-report-toolbar .form-select { width: 100%; }
+      .report-print-toolbar > .btn { width: 100%; }
       .stat-card { min-height: 100px; padding: 16px; }
       .stat-card i { font-size: 2rem; }
       .card { min-width: 0; }
       .table-responsive { -webkit-overflow-scrolling: touch; }
+      #akunTable { min-width: 760px; }
+      #mapelTable { min-width: 520px; }
+      #guruTable { min-width: 850px; }
+      .class-report-table { min-width: 620px; }
+      .grade-entry-table { min-width: 920px; }
+      .attendance-entry-table { min-width: 760px; }
+      #kopLaporanNilai > .col-7,
+      #kopLaporanNilai > .col-5 { flex: 0 0 100%; max-width: 100%; }
+      #areaRaporAbsensi .col-5,
+      #areaRaporAbsensi .col-7 { flex: 0 0 100%; max-width: 100%; }
+      #tab-laporan-nilai .grade-report-table { min-width: 540px; }
+      #tab-laporan-nilai .table-responsive { margin-bottom: 12px; }
       .modal-dialog { margin: 0.5rem; }
       .modal-dialog-centered { min-height: calc(100% - 1rem); }
     }
@@ -164,12 +196,13 @@
         margin: 12mm 14mm 15mm 14mm;
       }
       body { background-color: #fff !important; font-family: Arial, Helvetica, sans-serif !important; font-size: 10.5pt; color: #000 !important; }
-      .sidebar, .sidebar-backdrop, .btn, select, input, #laporanTabs, h2.page-header-title, .no-print { display: none !important; }
+      .sidebar, .sidebar-backdrop, .mobile-topbar, .btn, select, input, #laporanTabs, h2.page-header-title, .no-print { display: none !important; }
       .content { margin-left: 0 !important; padding: 0 !important; }
       .card { border: none !important; box-shadow: none !important; padding: 0 !important; }
       .cetak-container { display: none !important; }
       .cetak-container.cetak-aktif { display: block !important; }
       .table-responsive { overflow: visible !important; }
+      .class-report-table, .grade-entry-table, .attendance-entry-table, .rapor-table { min-width: 0 !important; }
       
       .print-header { 
         display: block !important;
@@ -184,18 +217,21 @@
         justify-content: space-between;
         align-items: center;
         text-align: center;
-        height: 265mm;
-        padding: 15mm 10mm;
+        box-sizing: border-box !important;
+        height: 245mm;
+        min-height: 245mm;
+        padding: 12mm 10mm;
         page-break-after: always;
         break-after: page;
+        break-inside: avoid;
       }
       .rapor-cover-print .cover-title { font-size: 15pt; font-weight: bold; line-height: 1.4; letter-spacing: 0.5px; }
-      .rapor-cover-print .cover-logo { width: 130px; height: auto; margin: 18mm auto 12mm auto; }
+      .rapor-cover-print .cover-logo { width: 130px; height: auto; margin: 12mm auto 8mm auto; }
       .rapor-cover-print .cover-school { font-size: 14pt; font-weight: bold; margin-bottom: 4px; }
       .rapor-cover-print .cover-address { font-size: 10.5pt; }
       .rapor-cover-print .cover-box-label { font-size: 10.5pt; margin-bottom: 4px; }
       .rapor-cover-print .cover-box-val { font-size: 12pt; font-weight: bold; margin-bottom: 14px; }
-      .rapor-cover-print .cover-footer { font-size: 12pt; font-weight: bold; line-height: 1.4; }
+      .rapor-cover-print .cover-footer { flex-shrink: 0; margin-top: 8mm; font-size: 12pt; font-weight: bold; line-height: 1.4; }
 
       /* Tabel Rapor Standar */
       .rapor-table, .rapor-table th, .rapor-table td {
@@ -349,7 +385,7 @@
       <div id="page-kelas" class="page-section admin-only">
         <div class="d-flex justify-content-between align-items-center mb-4">
           <h2>Data Kelas</h2>
-          <div class="no-print">
+          <div class="no-print page-toolbar-actions">
             <input type="text" id="searchKelasInput" class="form-control search-box" placeholder="Cari Kode / Nama..." onkeyup="searchKelas()">
             <button class="btn btn-success" onclick="openModalKelas('add')"><i class="fas fa-plus me-1"></i> Tambah Kelas</button>
           </div>
@@ -372,7 +408,7 @@
       <div id="page-mapel" class="page-section admin-only">
         <div class="d-flex justify-content-between align-items-center mb-4">
           <h2>Data Mata Pelajaran</h2>
-          <div class="no-print">
+          <div class="no-print page-toolbar-actions">
             <input type="text" id="searchMapelInput" class="form-control search-box" placeholder="Cari Mata Pelajaran..." onkeyup="searchMapel()">
             <button class="btn btn-success" onclick="openModalMapel('add')"><i class="fas fa-plus me-1"></i> Tambah Mapel</button>
           </div>
@@ -392,7 +428,7 @@
       <div id="page-pendidik" class="page-section admin-only">
         <div class="d-flex justify-content-between align-items-center mb-4">
           <h2>Data Tenaga Pendidik</h2>
-          <div class="no-print">
+          <div class="no-print page-toolbar-actions">
             <input type="text" id="searchGuruInput" class="form-control search-box" placeholder="Cari Nama / NIP..." onkeyup="searchGuru()">
             <button class="btn btn-success" onclick="openModalGuru('add')"><i class="fas fa-plus me-1"></i> Tambah Pendidik</button>
           </div>
@@ -461,7 +497,7 @@
           </div>
           
           <div class="table-responsive">
-            <table class="table table-bordered table-hover align-middle">
+            <table class="table table-bordered table-hover align-middle grade-entry-table">
               <thead class="table-success text-center">
                 <tr>
                   <th rowspan="2" class="align-middle">No</th>
@@ -505,14 +541,14 @@
 
           <!-- TAB 2: DATA SISWA PER KELAS -->
           <div class="tab-pane fade cetak-container admin-only" id="tab-siswa-kelas">
-            <div class="d-flex justify-content-between align-items-center mb-3 no-print">
-              <div class="d-flex align-items-center w-50"><label class="me-3 fw-bold text-nowrap">Pilih Kelas:</label><select class="form-select" id="filterKelasLaporan" onchange="renderLaporanSiswaKelas()"><option value="Semua">Semua Kelas</option></select></div>
+            <div class="d-flex justify-content-between align-items-center mb-3 no-print report-print-toolbar">
+              <div class="d-flex align-items-center class-report-toolbar"><label class="me-3 fw-bold text-nowrap">Pilih Kelas:</label><select class="form-select" id="filterKelasLaporan" onchange="renderLaporanSiswaKelas()"><option value="Semua">Semua Kelas</option></select></div>
               <button class="btn btn-primary" onclick="cetakLaporan('tab-siswa-kelas')"><i class="fas fa-print me-1"></i> Cetak Daftar Siswa</button>
             </div>
             <div class="card p-4 shadow-sm">
               <div class="text-center mb-4 print-header" style="display:none;"><h3 class="mb-1 text-uppercase fw-bold">SIAKAD SD Terpadu</h3><p class="mb-0">Daftar Induk Siswa</p><p class="text-muted"><small class="tanggalCetak"></small></p><hr style="border: 1px solid black; opacity: 1;"></div>
               <h5 class="fw-bold mb-3 text-center" id="judulLaporanKelas">Daftar Siswa - Semua Kelas</h5>
-              <div class="table-responsive"><table class="table table-bordered text-center align-middle"><thead class="table-light"><tr><th>No</th><th>NISN</th><th>Nama Lengkap</th><th>Jenis Kelamin</th><th>Tanggal Lahir</th><th>Status</th></tr></thead><tbody id="laporanSiswaKelasBody"></tbody></table></div>
+              <div class="table-responsive"><table class="table table-bordered text-center align-middle class-report-table"><thead class="table-light"><tr><th>No</th><th>NISN</th><th>Nama Lengkap</th><th>Jenis Kelamin</th><th>Tanggal Lahir</th><th>Status</th></tr></thead><tbody id="laporanSiswaKelasBody"></tbody></table></div>
               <div class="print-header mt-5 pt-5" style="display:none;"><div class="row text-center"><div class="col-6"></div><div class="col-6"><p>Mengetahui,</p><p class="mb-5">Wali Kelas</p><br><p class="fw-bold text-decoration-underline mb-0">.........................................</p></div></div></div>
             </div>
           </div>
@@ -707,7 +743,7 @@
             <button class="btn btn-success" onclick="simpanAbsensiKelas()" id="btnSimpanAbsensi"><i class="fas fa-save me-1"></i> Simpan Data</button>
           </div>
           <div class="table-responsive">
-            <table class="table table-bordered align-middle table-hover">
+            <table class="table table-bordered align-middle table-hover attendance-entry-table">
               <thead class="table-light text-center">
                 <tr><th width="5%">No</th><th width="20%" class="text-start">Nama Siswa</th><th width="10%">Sakit</th><th width="10%">Izin</th><th width="10%">Alpa</th><th>Catatan Wali Kelas</th></tr>
               </thead>
@@ -741,7 +777,7 @@
       <div id="page-akun" class="page-section admin-only">
         <div class="d-flex justify-content-between align-items-center mb-4">
           <h2>Manajemen Akun</h2>
-          <div class="no-print">
+          <div class="no-print page-toolbar-actions">
             <input type="text" id="searchAkunInput" class="form-control search-box" placeholder="Cari Nama/Username..." onkeyup="searchAkun()">
             <button class="btn btn-success" onclick="openModalAkun('add')"><i class="fas fa-plus me-1"></i> Tambah Akun</button>
           </div>
@@ -1146,7 +1182,7 @@
       if (data.length === 0) tbody.innerHTML = '<tr><td colspan="3" class="text-center text-danger py-3">Belum ada mata pelajaran.</td></tr>';
       else {
         data.forEach((row, i) => {
-          tbody.innerHTML += `<tr><td class="text-center">${i+1}</td><td class="fw-bold text-start">${row.nama}</td><td class="text-center no-print"><button class="btn btn-warning btn-action text-white me-1" onclick="openModalMapel('edit','${row.id}')" title="Edit"><i class="fas fa-edit"></i></button><button class="btn btn-danger btn-action" onclick="delMapel('${row.id}')" title="Hapus"><i class="fas fa-trash"></i></button></td></tr>`;
+          tbody.innerHTML += `<tr><td class="text-center">${i+1}</td><td class="fw-bold text-start">${row.nama}</td><td class="text-center no-print"><div class="table-actions"><button class="btn btn-warning btn-action text-white" onclick="openModalMapel('edit','${row.id}')" title="Edit"><i class="fas fa-edit"></i></button><button class="btn btn-danger btn-action" onclick="delMapel('${row.id}')" title="Hapus"><i class="fas fa-trash"></i></button></div></td></tr>`;
         });
       }
     }
@@ -1759,7 +1795,7 @@
     function delKelas(id) { Swal.fire({title: 'Hapus Kelas?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#d33', confirmButtonText: 'Ya, hapus!'}).then((res) => { if(res.isConfirmed) { Swal.fire({title: 'Menghapus...', didOpen: () => {Swal.showLoading()}}); google.script.run.withSuccessHandler((res)=> { Swal.fire('Terhapus!', res.message, 'success'); loadDataKelas(); }).withFailureHandler(err => Swal.fire('Error', err.message, 'error')).deleteClass(id, sessionToken); } }); }
 
     function searchGuru() { const kw = document.getElementById('searchGuruInput').value.toLowerCase(); renderTabelGuru(dataGuruArr.filter(r => String(r.nama).toLowerCase().includes(kw) || String(r.nip).toLowerCase().includes(kw))); }
-    function renderTabelGuru(data) { const tbody = document.getElementById('tableBodyGuru'); tbody.innerHTML = ''; if (data.length === 0) tbody.innerHTML = '<tr><td colspan="8" class="text-center text-danger py-3">Data tenaga pendidik tidak ditemukan.</td></tr>'; else { data.forEach((row, i) => { let badgeColor = row.status === 'Aktif' ? 'bg-success' : 'bg-secondary'; tbody.innerHTML += `<tr><td class="text-center">${i+1}</td><td class="fw-bold text-success">${row.nip || '-'}</td><td class="fw-bold">${row.nama}</td><td class="text-center">${row.jk === 'Laki-laki' ? 'L' : 'P'}</td><td>${row.hp}</td><td>${row.jabatan}</td><td class="text-center"><span class="badge ${badgeColor}">${row.status}</span></td><td class="no-print" style="white-space:nowrap;"><button class="btn btn-info btn-action text-white me-1" onclick="openDetailGuru('${row.id}')"><i class="fas fa-eye"></i></button><button class="btn btn-warning btn-action text-white me-1" onclick="openModalGuru('edit','${row.id}')"><i class="fas fa-edit"></i></button><button class="btn btn-danger btn-action" onclick="delGuru('${row.id}')"><i class="fas fa-trash"></i></button></td></tr>`; }); } }
+    function renderTabelGuru(data) { const tbody = document.getElementById('tableBodyGuru'); tbody.innerHTML = ''; if (data.length === 0) tbody.innerHTML = '<tr><td colspan="8" class="text-center text-danger py-3">Data tenaga pendidik tidak ditemukan.</td></tr>'; else { data.forEach((row, i) => { let badgeColor = row.status === 'Aktif' ? 'bg-success' : 'bg-secondary'; tbody.innerHTML += `<tr><td class="text-center">${i+1}</td><td class="fw-bold text-success">${row.nip || '-'}</td><td class="fw-bold">${row.nama}</td><td class="text-center">${row.jk === 'Laki-laki' ? 'L' : 'P'}</td><td>${row.hp}</td><td>${row.jabatan}</td><td class="text-center"><span class="badge ${badgeColor}">${row.status}</span></td><td class="no-print" style="white-space:nowrap;"><div class="table-actions"><button class="btn btn-info btn-action text-white" onclick="openDetailGuru('${row.id}')"><i class="fas fa-eye"></i></button><button class="btn btn-warning btn-action text-white" onclick="openModalGuru('edit','${row.id}')"><i class="fas fa-edit"></i></button><button class="btn btn-danger btn-action" onclick="delGuru('${row.id}')"><i class="fas fa-trash"></i></button></div></td></tr>`; }); } }
     function openDetailGuru(id) { const d = dataGuruArr.find(x => x.id === id); if(d) { let badgeColor = d.status === 'Aktif' ? 'bg-success' : 'bg-secondary'; let html = `<table class="table table-bordered table-striped"><tr><th width="35%">NIP / NUPTK</th><td>${d.nip || '-'}</td></tr><tr><th>Nama Lengkap</th><td class="fw-bold">${d.nama}</td></tr><tr><th>Jenis Kelamin</th><td>${d.jk}</td></tr><tr><th>No. HP / WA</th><td>${d.hp}</td></tr><tr><th>Jabatan Saat Ini</th><td class="text-success fw-bold">${d.jabatan}</td></tr><tr><th>Status Mengabdi</th><td><span class="badge ${badgeColor}">${d.status}</span></td></tr></table>`; document.getElementById('detailGuruBody').innerHTML = html; modalDetailGuru.show(); } }
     function openModalGuru(mode, id = '') { document.getElementById('formGuru').reset(); document.getElementById('guru_id').value = ''; if(mode === 'edit') { const d = dataGuruArr.find(x => x.id === id); if(d) { document.getElementById('guru_id').value = d.id; document.getElementById('nipGuru').value = d.nip; document.getElementById('namaGuru').value = d.nama; document.getElementById('jkGuru').value = d.jk; document.getElementById('hpGuru').value = d.hp; document.getElementById('jabatanGuru').value = d.jabatan; document.getElementById('statusGuru').value = d.status; } } modalGuru.show(); }
     // --- UPDATE FUNGSI SIMPAN PENDIDIK ---
@@ -1799,7 +1835,7 @@
       else {
         data.forEach((row, i) => {
           let badge = row.role === 'Admin' ? 'bg-primary' : 'bg-info text-dark';
-          tbody.innerHTML += `<tr><td class="text-center">${i+1}</td><td class="fw-bold">${row.nama}</td><td>${row.username}</td><td>${row.password}</td><td class="text-center"><span class="badge ${badge}">${row.role}</span></td><td class="text-center no-print"><button class="btn btn-warning btn-action text-white me-1" onclick="openModalAkun('edit','${row.id}')"><i class="fas fa-edit"></i></button><button class="btn btn-danger btn-action" onclick="delAkun('${row.id}')"><i class="fas fa-trash"></i></button></td></tr>`;
+          tbody.innerHTML += `<tr><td class="text-center">${i+1}</td><td class="fw-bold">${row.nama}</td><td>${row.username}</td><td>${row.password}</td><td class="text-center"><span class="badge ${badge}">${row.role}</span></td><td class="text-center no-print"><div class="table-actions"><button class="btn btn-warning btn-action text-white" onclick="openModalAkun('edit','${row.id}')"><i class="fas fa-edit"></i></button><button class="btn btn-danger btn-action" onclick="delAkun('${row.id}')"><i class="fas fa-trash"></i></button></div></td></tr>`;
         });
       }
     }
