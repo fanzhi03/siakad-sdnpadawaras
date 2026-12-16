@@ -485,7 +485,7 @@
                 <div class="col-7">
                   <table class="table-sm table-borderless w-100 mb-0">
                     <tr><td width="120px" class="fw-bold py-1">Nama Siswa</td><td class="py-1">: <span class="fw-bold text-uppercase" id="lblLapSiswaNama">-</span></td></tr>
-                    <tr><td class="fw-bold py-1">NISN</td><td class="py-1">: <span id="lblLapSiswaNISN">-</span></td></tr>
+                    <tr><td class="fw-bold py-1">NIS/NISN</td><td class="py-1">: <span id="lblLapSiswaNISN">-</span></td></tr>
                     <tr><td class="fw-bold py-1">Sekolah</td><td class="py-1">: SDN PADAWARAS</td></tr>
                     <tr><td class="fw-bold py-1">Alamat</td><td class="py-1">: Kp. Padawaras</td></tr>
                   </table>
@@ -690,7 +690,7 @@
   </div>
 
   <!-- Modal Siswa, Kelas, Guru sama seperti sebelumnya namun diringkas untuk efisiensi -->
-  <div class="modal fade" id="studentModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header bg-success text-white"><h5 class="modal-title" id="modalTitleSiswa">Form Data Siswa</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><form id="formSiswa" onsubmit="handleFormSiswa(event)"><input type="hidden" id="siswa_id"><div class="mb-3"><label>NISN</label><input type="text" class="form-control" id="nisn" required></div><div class="mb-3"><label>Nama Lengkap</label><input type="text" class="form-control" id="nama" required></div><div class="row"><div class="col-6 mb-3"><label>Kelas</label><select class="form-select" id="kelasSiswa" required><option value="" hidden>Pilih Kelas...</option></select></div><div class="col-6 mb-3"><label>Jenis Kelamin</label><select class="form-select" id="jk" required><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div></div><div class="row"><div class="col-6 mb-3"><label>Tanggal Lahir</label><input type="date" class="form-control" id="tglLahir" required></div><div class="col-6 mb-3"><label>Status</label><select class="form-select" id="status" required><option value="Aktif">Aktif</option><option value="Lulus">Lulus</option><option value="Pindah">Pindah</option></select></div></div><div class="mb-3"><label>Alamat</label><textarea class="form-control" id="alamat" rows="2" required></textarea></div><div class="text-end mt-3"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button> <button type="submit" class="btn btn-success" id="btnSaveSiswa">Simpan</button></div></form></div></div></div></div>
+  <div class="modal fade" id="studentModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header bg-success text-white"><h5 class="modal-title" id="modalTitleSiswa">Form Data Siswa</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><form id="formSiswa" onsubmit="handleFormSiswa(event)"><input type="hidden" id="siswa_id"><div class="mb-3"><label>NISN</label><input type="text" class="form-control" id="nisn" required></div><div class="mb-3"><label>NIS</label><input type="text" class="form-control" id="nis" inputmode="numeric" placeholder="Nomor Induk Siswa (opsional)"></div><div class="mb-3"><label>Nama Lengkap</label><input type="text" class="form-control" id="nama" required></div><div class="row"><div class="col-6 mb-3"><label>Kelas</label><select class="form-select" id="kelasSiswa" required><option value="" hidden>Pilih Kelas...</option></select></div><div class="col-6 mb-3"><label>Jenis Kelamin</label><select class="form-select" id="jk" required><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div></div><div class="row"><div class="col-6 mb-3"><label>Tanggal Lahir</label><input type="date" class="form-control" id="tglLahir" required></div><div class="col-6 mb-3"><label>Status</label><select class="form-select" id="status" required><option value="Aktif">Aktif</option><option value="Lulus">Lulus</option><option value="Pindah">Pindah</option></select></div></div><div class="mb-3"><label>Alamat</label><textarea class="form-control" id="alamat" rows="2" required></textarea></div><div class="text-end mt-3"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button> <button type="submit" class="btn btn-success" id="btnSaveSiswa">Simpan</button></div></form></div></div></div></div>
   <div class="modal fade" id="detailSiswaModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header bg-info text-white"><h5 class="modal-title"><i class="fas fa-id-card me-2"></i>Detail Siswa</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body" id="detailSiswaBody"></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button></div></div></div></div>
   <div class="modal fade" id="classModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header bg-success text-white"><h5 class="modal-title" id="modalTitleKelas">Form Data Kelas</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><form id="formKelas" onsubmit="handleFormKelas(event)"><input type="hidden" id="kelas_id"><div class="row"><div class="col-md-4 mb-3"><label>Kode Kelas</label><input type="text" class="form-control" id="kodeKelas" placeholder="Misal: 1-A" required></div><div class="col-md-8 mb-3"><label>Nama Kelas</label><input type="text" class="form-control" id="namaKelas" placeholder="Misal: Kelas 1A" required></div></div><div class="mb-3"><label>Tingkat (1-6)</label><input type="number" class="form-control" id="tingkatKelas" min="1" max="6" required></div><div class="mb-3"><label>Wali Kelas</label><select class="form-select" id="waliKelas" required><option value="" hidden>Pilih Wali Kelas...</option></select></div><div class="mb-3"><label>Tahun Ajaran Aktif</label><input type="text" class="form-control" id="tahunAjaran" readonly></div><div class="text-end mt-3"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button> <button type="submit" class="btn btn-success" id="btnSaveKelas">Simpan</button></div></form></div></div></div></div>
   <div class="modal fade" id="detailSiswaKelasModal" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content"><div class="modal-header bg-success text-white"><h5 class="modal-title" id="titleDetailSiswaKelas">Daftar Siswa</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="table-responsive"><table class="table table-hover table-bordered align-middle"><thead class="table-light text-center"><tr><th>No</th><th>NISN</th><th>Nama Lengkap</th><th>L/P</th><th>Status</th></tr></thead><tbody id="detailSiswaKelasBody"></tbody></table></div></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button></div></div></div></div>
@@ -726,7 +726,7 @@
           <div class="alert alert-warning small">
             <strong>Format Wajib Excel (Save as .CSV, .XLSX, .XLS):</strong><br>
             Tulis berurutan tanpa baris judul (Header):<br>
-            <i>NISN, Nama, Kelas, Jenis Kelamin(Laki-laki/Perempuan), Tanggal Lahir, Alamat, Status(Aktif)</i>
+            <i>NISN, Nama, Kelas, Jenis Kelamin(Laki-laki/Perempuan), Tanggal Lahir, Alamat, Status(Aktif), NIS (opsional)</i>
           </div>
           <input type="file" id="fileImportSiswa" class="form-control" accept=".csv, .xlsx, .xls">
           <div class="text-end mt-4">
@@ -1601,8 +1601,24 @@
         }); 
       } 
     }
-    function openDetailSiswa(id) { const d = dataSiswaArr.find(x => x.id === id); if(d) { let badgeColor = 'bg-success'; if(d.status === 'Lulus') badgeColor = 'bg-primary'; if(d.status === 'Pindah') badgeColor = 'bg-warning text-dark'; let html = `<table class="table table-bordered table-striped"><tr><th width="35%">NISN</th><td>${d.nisn}</td></tr><tr><th>Nama Lengkap</th><td class="fw-bold">${d.nama}</td></tr><tr><th>Kelas Saat Ini</th><td class="text-success fw-bold">${d.kelas}</td></tr><tr><th>Jenis Kelamin</th><td>${d.jk}</td></tr><tr><th>Tanggal Lahir</th><td>${d.tglLahir}</td></tr><tr><th>Alamat</th><td>${d.alamat}</td></tr><tr><th>Status</th><td><span class="badge ${badgeColor}">${d.status}</span></td></tr></table>`; document.getElementById('detailSiswaBody').innerHTML = html; modalDetailSiswa.show(); } }
-    function openModalSiswa(mode, id = '') { document.getElementById('formSiswa').reset(); document.getElementById('siswa_id').value = ''; const selKelas = document.getElementById('kelasSiswa'); selKelas.innerHTML = '<option value="" hidden>Pilih Kelas...</option>'; if(dataKelasArr.length === 0) selKelas.innerHTML += '<option value="" disabled>Belum ada kelas!</option>'; else dataKelasArr.forEach(k => { selKelas.innerHTML += `<option value="${k.nama}">${k.nama}</option>`; }); if(mode === 'edit') { const d = dataSiswaArr.find(x => x.id === id); if(d) { document.getElementById('siswa_id').value = d.id; document.getElementById('nisn').value = d.nisn; document.getElementById('nama').value = d.nama; document.getElementById('kelasSiswa').value = d.kelas; document.getElementById('jk').value = d.jk; document.getElementById('tglLahir').value = d.tglLahir; document.getElementById('status').value = d.status; document.getElementById('alamat').value = d.alamat; } } modalSiswa.show(); }
+    function openDetailSiswa(id) {
+      const siswa = dataSiswaArr.find(item => item.id === id);
+      if (!siswa) return;
+      const badgeColor = siswa.status === 'Lulus' ? 'bg-primary' : (siswa.status === 'Pindah' ? 'bg-warning text-dark' : 'bg-success');
+      const html = `<table class="table table-bordered table-striped">
+        <tr><th width="35%">NISN</th><td>${escapeHtml(siswa.nisn)}</td></tr>
+        <tr><th>NIS</th><td>${escapeHtml(siswa.nis || '-')}</td></tr>
+        <tr><th>Nama Lengkap</th><td class="fw-bold">${escapeHtml(siswa.nama)}</td></tr>
+        <tr><th>Kelas Saat Ini</th><td class="text-success fw-bold">${escapeHtml(siswa.kelas)}</td></tr>
+        <tr><th>Jenis Kelamin</th><td>${escapeHtml(siswa.jk)}</td></tr>
+        <tr><th>Tanggal Lahir</th><td>${escapeHtml(siswa.tglLahir)}</td></tr>
+        <tr><th>Alamat</th><td>${escapeHtml(siswa.alamat)}</td></tr>
+        <tr><th>Status</th><td><span class="badge ${badgeColor}">${escapeHtml(siswa.status)}</span></td></tr>
+      </table>`;
+      document.getElementById('detailSiswaBody').innerHTML = html;
+      modalDetailSiswa.show();
+    }
+    function openModalSiswa(mode, id = '') { document.getElementById('formSiswa').reset(); document.getElementById('siswa_id').value = ''; const selKelas = document.getElementById('kelasSiswa'); selKelas.innerHTML = '<option value="" hidden>Pilih Kelas...</option>'; if(dataKelasArr.length === 0) selKelas.innerHTML += '<option value="" disabled>Belum ada kelas!</option>'; else dataKelasArr.forEach(k => { selKelas.innerHTML += `<option value="${k.nama}">${k.nama}</option>`; }); if(mode === 'edit') { const d = dataSiswaArr.find(x => x.id === id); if(d) { document.getElementById('siswa_id').value = d.id; document.getElementById('nisn').value = d.nisn; document.getElementById('nis').value = d.nis || ''; document.getElementById('nama').value = d.nama; document.getElementById('kelasSiswa').value = d.kelas; document.getElementById('jk').value = d.jk; document.getElementById('tglLahir').value = d.tglLahir; document.getElementById('status').value = d.status; document.getElementById('alamat').value = d.alamat; } } modalSiswa.show(); }
     // --- UPDATE FUNGSI SIMPAN SISWA ---
     function handleFormSiswa(e) { 
     e.preventDefault(); 
@@ -1612,6 +1628,7 @@
     id: document.getElementById('siswa_id').value, 
     // Menambahkan kutip tunggal (') di depan NISN
     nisn: "'" + document.getElementById('nisn').value, 
+    nis: document.getElementById('nis').value.trim(),
     nama: document.getElementById('nama').value, 
     kelas: document.getElementById('kelasSiswa').value, 
     jk: document.getElementById('jk').value, 
@@ -1732,11 +1749,11 @@
       if (dataSiswaArr.length === 0) return Swal.fire('Kosong', 'Tidak ada data siswa untuk diunduh', 'info');
   
       let csvContent = "data:text/csv;charset=utf-8,";
-      csvContent += "NISN,Nama Lengkap,Kelas,L/P,Tanggal Lahir,Alamat,Status\n"; // Header
+      csvContent += "NISN,Nama Lengkap,Kelas,L/P,Tanggal Lahir,Alamat,Status,NIS\n"; // Header
   
       dataSiswaArr.forEach(row => {
         // Tanda "=" di depan NISN agar Excel tidak menghilangkan angka 0 di depannya
-        let rowData = `="${row.nisn}",${row.nama},${row.kelas},${row.jk},${row.tglLahir},"${row.alamat}",${row.status}`;
+        let rowData = `="${row.nisn}",${row.nama},${row.kelas},${row.jk},${row.tglLahir},"${row.alamat}",${row.status},="${row.nis || ''}"`;
         csvContent += rowData + "\n";
       });
   
@@ -1828,7 +1845,8 @@
                 jk: String(cols[3]).replace(/['"=\r]/g, '').trim(),
                 tglLahir: formatExcelDate(cols[4]),
                 alamat: String(cols[5]).replace(/['"=\r]/g, '').trim(),
-                status: String(cols[6]).replace(/['"=\r]/g, '').trim() || 'Aktif'
+                status: String(cols[6]).replace(/['"=\r]/g, '').trim() || 'Aktif',
+                nis: String(cols[7] || '').replace(/['"=\r]/g, '').trim()
               });
             }
           }
