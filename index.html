@@ -2364,12 +2364,16 @@
       const kelasInfo = dataKelasArr.find(k => k.nama === siswaInfo.kelas);
       const tingkatKelas = kelasInfo ? kelasInfo.tingkat : 0;
       const semAngka = semesterPilih === 'Ganjil' ? '1' : '2';
+      const nomorIndukSiswa = [siswaInfo.nis, String(siswaInfo.nisn || '').replace(/^'/, '')]
+        .map(nomor => String(nomor || '').trim())
+        .filter(Boolean)
+        .join(' / ');
 
       // Isi Data Cover & Identitas Rapor
       document.getElementById('coverSiswaNama').innerText = siswaInfo.nama;
-      document.getElementById('coverSiswaNISN').innerText = siswaInfo.nisn;
+      document.getElementById('coverSiswaNISN').innerText = nomorIndukSiswa || '-';
       document.getElementById('lblLapSiswaNama').innerText = siswaInfo.nama;
-      document.getElementById('lblLapSiswaNISN').innerText = siswaInfo.nisn;
+      document.getElementById('lblLapSiswaNISN').innerText = nomorIndukSiswa || '-';
       document.getElementById('lblLapKelas').innerText = siswaInfo.kelas;
       document.getElementById('lblLapFase').innerText = getFaseKurikulum(tingkatKelas);
       document.getElementById('lblLapSemester').innerText = semAngka;
