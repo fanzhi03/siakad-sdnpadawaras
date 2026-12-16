@@ -2,6 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sistem Informasi Akademik SD</title>
   <link rel="icon" type="image/png" href="Kementerian Pendidikan Logo - Colored - 512x512 - zonalogo.com.png">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -21,6 +22,7 @@
     .sidebar a:hover, .sidebar a.active { color: #fff; background-color: #4CAF50; border-left: 4px solid #fff; }
     .sidebar a i { margin-right: 10px; width: 20px; text-align: center; }
     .content { margin-left: 250px; padding: 30px; transition: 0.3s; }
+    .mobile-topbar, .mobile-menu-close, .sidebar-backdrop { display: none; }
     .page-section { display: none; }
     .page-section.active { display: block; animation: fadeIn 0.5s; }
     .stat-card { border-radius: 10px; padding: 20px; color: white; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
@@ -44,6 +46,80 @@
     body.role-guru .admin-only { display: none !important; }
     body.role-admin .guru-only {display: none !important;}
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    @media (min-width: 768px) and (max-width: 991.98px) {
+      .sidebar { width: 180px; }
+      .sidebar h4 { font-size: 1.15rem; }
+      .sidebar .user-info { font-size: 12px; }
+      .sidebar a { padding: 12px 15px; font-size: 14px; }
+      .sidebar a i { margin-right: 7px; width: 18px; }
+      .content { margin-left: 180px; padding: 20px; }
+      .search-box { width: 190px; }
+    }
+
+    @media (max-width: 767.98px) {
+      .sidebar {
+        width: min(290px, 86vw);
+        height: 100vh;
+        height: 100dvh;
+        left: 0;
+        padding: 18px 0 12px;
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+        box-shadow: 4px 0 18px rgba(0, 0, 0, 0.2);
+      }
+      body.mobile-menu-open .sidebar { transform: translateX(0); }
+      .sidebar h4 { font-size: 1.1rem; text-align: left; margin: 0; }
+      .sidebar .user-info { text-align: left; font-size: 12px; margin: 8px 0 12px; padding-bottom: 12px; }
+      .sidebar-header { position: relative; padding: 0 16px; }
+      .mobile-menu-close {
+        display: inline-flex;
+        position: absolute;
+        top: 0;
+        right: 16px;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 9px;
+        border: 1px solid #6c757d;
+        border-radius: 6px;
+        background: #343a40;
+        color: #fff;
+        font-size: 12px;
+      }
+      .sidebar a { padding: 12px 18px; font-size: 14px; }
+      .sidebar a.mt-4 { margin-top: 12px !important; }
+      .content { margin-left: 0; padding: 16px 14px 24px; }
+      .mobile-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin: -2px 0 18px;
+      }
+      .mobile-topbar-brand { min-width: 0; }
+      .mobile-topbar-brand strong { display: block; color: #343a40; font-size: 15px; }
+      .mobile-topbar-brand small { display: block; color: #6c757d; font-size: 11px; }
+      .mobile-menu-toggle { white-space: nowrap; }
+      .sidebar-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 999;
+        background: rgba(0, 0, 0, 0.48);
+      }
+      body.mobile-menu-open .sidebar-backdrop { display: block; }
+      body.mobile-menu-open { overflow: hidden; }
+      .content h2 { font-size: 1.45rem; }
+      .content .d-flex.justify-content-between.align-items-center { flex-wrap: wrap; gap: 10px; }
+      .search-box { width: 100%; max-width: 100%; margin: 0; }
+      #page-siswa > .d-flex > .no-print { width: 100%; flex-wrap: wrap; }
+      #page-siswa > .d-flex > .no-print .search-box { flex: 1 1 100%; order: 10; }
+      .stat-card { min-height: 100px; padding: 16px; }
+      .stat-card i { font-size: 2rem; }
+      .card { min-width: 0; }
+      .table-responsive { -webkit-overflow-scrolling: touch; }
+      .modal-dialog { margin: 0.5rem; }
+      .modal-dialog-centered { min-height: calc(100% - 1rem); }
+    }
     
     /* CSS KHUSUS CETAK LAPORAN */
     /* Styling Rapor agar rapi baik di layar web maupun saat dicetak */
@@ -88,7 +164,7 @@
         margin: 12mm 14mm 15mm 14mm;
       }
       body { background-color: #fff !important; font-family: Arial, Helvetica, sans-serif !important; font-size: 10.5pt; color: #000 !important; }
-      .sidebar, .btn, select, input, #laporanTabs, h2.page-header-title, .no-print { display: none !important; }
+      .sidebar, .sidebar-backdrop, .btn, select, input, #laporanTabs, h2.page-header-title, .no-print { display: none !important; }
       .content { margin-left: 0 !important; padding: 0 !important; }
       .card { border: none !important; box-shadow: none !important; padding: 0 !important; }
       .cetak-container { display: none !important; }
@@ -202,9 +278,13 @@
   <!-- ================= LAYAR APLIKASI ================= -->
   <div id="app-screen">
     
-    <div class="sidebar">
-      <h4>SDN Padawaras</h4>
-      <div class="user-info">Login sebagai: <br><strong id="userRoleBadge" class="text-white"></strong></div>
+    <div class="sidebar-backdrop" onclick="closeMobileMenu()" aria-hidden="true"></div>
+    <div class="sidebar" id="appSidebar">
+      <div class="sidebar-header">
+        <h4>SDN Padawaras</h4>
+        <button type="button" class="mobile-menu-close" onclick="closeMobileMenu()" aria-label="Tutup menu">Tutup <i class="fas fa-times"></i></button>
+        <div class="user-info">Login sebagai: <br><strong id="userRoleBadge" class="text-white"></strong></div>
+      </div>
       <a class="nav-link active" onclick="switchPage('dashboard', this)"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
       <a class="nav-link" onclick="switchPage('siswa', this)"><i class="fas fa-user-graduate"></i> Data Siswa</a>
       <a class="nav-link admin-only" onclick="switchPage('kelas', this)"><i class="fas fa-chalkboard"></i> Data Kelas</a>
@@ -218,6 +298,15 @@
     </div>
 
     <div class="content">
+      <div class="mobile-topbar">
+        <div class="mobile-topbar-brand">
+          <strong>SDN Padawaras</strong>
+          <small>Login sebagai: <span id="mobileUserRoleBadge"></span></small>
+        </div>
+        <button type="button" class="btn btn-outline-secondary mobile-menu-toggle" onclick="toggleMobileMenu()" aria-controls="appSidebar" aria-expanded="false">
+          <i class="fas fa-bars me-1"></i> Menu
+        </button>
+      </div>
       
       <!-- DASHBOARD -->
       <div id="page-dashboard" class="page-section active">
@@ -890,6 +979,12 @@
       modalDetailSiswa = new bootstrap.Modal(document.getElementById('detailSiswaModal'));
       modalDetailGuru = new bootstrap.Modal(document.getElementById('detailGuruModal'));
       modalDetailSiswaKelas = new bootstrap.Modal(document.getElementById('detailSiswaKelasModal'));
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 767) closeMobileMenu();
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') closeMobileMenu();
+      });
     });
 
     // --- LOGIN ---
@@ -903,6 +998,7 @@
           sessionToken = res.token;
           currentUserClasses = res.kelas || [];
           document.getElementById('userRoleBadge').innerText = res.role + ' - ' + res.name;
+          document.getElementById('mobileUserRoleBadge').innerText = res.role + ' - ' + res.name;
           document.body.className = '';
           if(currentUserRole === 'Guru') document.body.classList.add('role-guru');
           else document.body.classList.add('role-admin');
@@ -916,12 +1012,23 @@
       }).verifikasiLogin(document.getElementById('username').value, document.getElementById('password').value);
     }
     function logout() {
+      closeMobileMenu();
       if(sessionToken) google.script.run.logoutSession(sessionToken);
       document.getElementById('app-screen').style.display = 'none'; document.getElementById('login-screen').style.display = 'flex'; document.getElementById('loginForm').reset();
       document.body.className = ''; currentUserRole = ''; sessionToken = ''; currentUserClasses = []; dataSiswaArr = []; dataKelasArr = []; dataGuruArr = []; dataMapelArr = [];
       switchPage('dashboard', document.querySelector('.sidebar a.nav-link'));
     }
+    function toggleMobileMenu() {
+      const isOpen = document.body.classList.toggle('mobile-menu-open');
+      document.querySelector('.mobile-menu-toggle').setAttribute('aria-expanded', String(isOpen));
+    }
+    function closeMobileMenu() {
+      document.body.classList.remove('mobile-menu-open');
+      const toggle = document.querySelector('.mobile-menu-toggle');
+      if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    }
     function switchPage(pageId, element) {
+      closeMobileMenu();
       document.querySelectorAll('.sidebar .nav-link').forEach(link => link.classList.remove('active'));
       element.classList.add('active');
       document.querySelectorAll('.page-section').forEach(page => page.classList.remove('active'));
