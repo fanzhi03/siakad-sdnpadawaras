@@ -1596,6 +1596,10 @@
       if (nilaiDataContextAktif !== JSON.stringify([context.kelas, context.mapel, context.semester, context.tahun])) {
         return Swal.fire('Muat ulang data nilai', 'Klik Tampilkan untuk memuat konteks nilai yang dipilih sebelum impor.', 'warning');
       }
+      if (String((worksheetData[0] || [])[0] || '').trim().toLowerCase() === 'index' &&
+          String((worksheetData[0] || [])[1] || '').trim() === 'Kelas') {
+        worksheetData = worksheetData.map(row => (row || []).slice(1));
+      }
       const metadata = worksheetData.slice(0, 4).map(row => [
         String((row || [])[0] || '').trim(),
         String((row || [])[1] || '').trim()
