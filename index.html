@@ -211,22 +211,30 @@
         size: A4 portrait;
         margin: 12mm 14mm 15mm 14mm;
       }
+      /* Mengatur halaman cetak untuk laporan nilai agar sesuai dengan ukuran kertas A4 potrait dan menghilangkan margin default browser */
+      @page rapor {
+        size: A4 portrait;
+        margin: 0;
+      }
+      
       body { background-color: #fff !important; font-family: Arial, Helvetica, sans-serif !important; font-size: 10.5pt; color: #000 !important; }
       .sidebar, .sidebar-backdrop, .mobile-topbar, .btn, select, input, #laporanTabs, h2.page-header-title, .no-print { display: none !important; }
       .content { margin-left: 0 !important; padding: 0 !important; }
       .card { border: none !important; box-shadow: none !important; padding: 0 !important; }
       .cetak-container { display: none !important; }
       .cetak-container.cetak-aktif { display: block !important; }
+
+      #tab-laporan-nilai.cetak-aktif { page: rapor; }
+      #tab-laporan-nilai > .card { margin: 0 14mm !important; }
       .table-responsive { overflow: visible !important; }
-      /* Menampilkan background cover rapor saat dicetak */
       #tab-laporan-nilai .rapor-print-background {
         display: block !important;
         position: fixed;
-        top: -12mm;
-        left: -14mm;
+        top: 0;
+        left: 0;
         z-index: 0;
-        width: calc(100vw + 28mm);
-        height: calc(100vh + 27mm);
+        width: 100vw;
+        height: 100vh;
         object-fit: cover;
         opacity: 0.3;
         pointer-events: none;
@@ -268,9 +276,9 @@
         align-items: center;
         text-align: center;
         box-sizing: border-box !important;
-        height: 256mm;
-        min-height: 256mm;
-        padding: 18mm 10mm 0;
+        height: 268mm;
+        min-height: 268mm;
+        padding: 30mm 10mm 0;
         page-break-after: always;
         break-after: page;
         break-inside: avoid;
@@ -286,6 +294,7 @@
       .rapor-cover-print .cover-box-val { font-size: 12pt; font-weight: bold; margin-bottom: 0; }
       .rapor-cover-print #coverSiswaNama { margin-bottom: 42px; }
       .rapor-cover-print .cover-footer { flex-shrink: 0; margin-top: 30mm; font-size: 12pt; font-weight: bold; line-height: 1.4; }
+      #tab-laporan-nilai > .card > .print-header:not(.rapor-ttd-block) { margin-top: 12mm !important; }
 
       /* Tabel Rapor Standar */
       .rapor-table, .rapor-table th, .rapor-table td {
@@ -333,12 +342,12 @@
       .rapor-ttd-block {
         display: flex !important;
         flex-direction: column;
-        min-height: 265mm;
+        min-height: 270mm;
         page-break-before: always;
         break-before: page;
         page-break-inside: avoid;
         break-inside: avoid;
-        margin-top: 18px;
+        margin-top: 12mm;
         font-size: 10pt;
       }
       .rapor-ttd-block > .border-top { margin-top: auto !important; }
