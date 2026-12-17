@@ -1889,7 +1889,50 @@
       document.getElementById('detailSiswaBody').innerHTML = html;
       modalDetailSiswa.show();
     }
-    function openModalSiswa(mode, id = '') { document.getElementById('formSiswa').reset(); document.getElementById('siswa_id').value = ''; const selKelas = document.getElementById('kelasSiswa'); selKelas.innerHTML = '<option value="" hidden>Pilih Kelas...</option>'; if(dataKelasArr.length === 0) selKelas.innerHTML += '<option value="" disabled>Belum ada kelas!</option>'; else dataKelasArr.forEach(k => { selKelas.innerHTML += `<option value="${k.nama}">${k.nama}</option>`; }); if(mode === 'edit') { const d = dataSiswaArr.find(x => x.id === id); if(d) { document.getElementById('siswa_id').value = d.id; document.getElementById('nisn').value = d.nisn; document.getElementById('nis').value = d.nis || ''; document.getElementById('nama').value = d.nama; document.getElementById('kelasSiswa').value = d.kelas; document.getElementById('jk').value = d.jk; document.getElementById('tglLahir').value = d.tglLahir; document.getElementById('status').value = d.status; document.getElementById('alamat').value = d.alamat; } } modalSiswa.show(); }
+    function openModalSiswa(mode, id = '') {
+      document.getElementById('formSiswa').reset();
+      document.getElementById('siswa_id').value = '';
+      const selKelas = document.getElementById('kelasSiswa');
+      selKelas.innerHTML = '<option value="" hidden>Pilih Kelas...</option>';
+      if (dataKelasArr.length === 0) {
+        selKelas.innerHTML += '<option value="" disabled>Belum ada kelas!</option>';
+      } else {
+        dataKelasArr.forEach(k => {
+          const option = document.createElement('option');
+          option.value = k.nama;
+          option.textContent = k.nama;
+          selKelas.appendChild(option);
+        });
+      }
+
+      if (mode === 'edit') {
+        const d = dataSiswaArr.find(x => x.id === id);
+        if (d) {
+          document.getElementById('siswa_id').value = d.id;
+          document.getElementById('nisn').value = d.nisn;
+          document.getElementById('nis').value = d.nis || '';
+          document.getElementById('nama').value = d.nama;
+          const savedClass = String(d.kelas || '').trim();
+          const matchingClass = Array.from(selKelas.options).find(option =>
+            option.value && normalizeIdentityClient(option.value) === normalizeIdentityClient(savedClass)
+          );
+          if (matchingClass) {
+            selKelas.value = matchingClass.value;
+          } else if (savedClass) {
+            const option = document.createElement('option');
+            option.value = savedClass;
+            option.textContent = `${savedClass} (belum terdaftar)`;
+            selKelas.appendChild(option);
+            selKelas.value = savedClass;
+          }
+          document.getElementById('jk').value = d.jk;
+          document.getElementById('tglLahir').value = d.tglLahir;
+          document.getElementById('status').value = d.status;
+          document.getElementById('alamat').value = d.alamat;
+        }
+      }
+      modalSiswa.show();
+    }
     // --- UPDATE FUNGSI SIMPAN SISWA ---
     function handleFormSiswa(e) { 
     e.preventDefault(); 
