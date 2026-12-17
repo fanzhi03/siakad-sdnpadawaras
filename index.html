@@ -31,7 +31,7 @@
     .class-report-table { min-width: 620px; }
     .summary-student-table { min-width: 760px; }
     .summary-staff-table { min-width: 650px; }
-    .grade-entry-table { min-width: 920px; }
+    .grade-entry-table { min-width: 920px; table-layout: fixed; }
     .grade-entry-table th:last-child, .grade-entry-table td:last-child { min-width: 240px; }
     .grade-entry-table .val-kompetensi { min-width: 230px; }
     .attendance-entry-table { min-width: 760px; }
@@ -579,6 +579,7 @@
           
           <div class="table-responsive">
             <table class="table table-bordered table-hover align-middle grade-entry-table">
+              <colgroup id="gradeEntryColumns"></colgroup>
               <thead class="table-success text-center">
                 <tr>
                   <th rowspan="2" class="align-middle">No</th>
@@ -1328,7 +1329,16 @@
     function renderDaftarKomponenNilai() {
       const list = document.getElementById('daftarKomponenNilai');
       const header = document.getElementById('headerKomponenNilai');
+      const columns = document.getElementById('gradeEntryColumns');
       document.getElementById('headerJumlahKomponen').colSpan = Math.max(1, komponenNilaiAktif.length);
+      columns.innerHTML = [
+        '<col style="width: 45px">',
+        '<col style="width: 110px">',
+        '<col style="width: 150px">',
+        ...komponenNilaiAktif.map(() => '<col style="width: 85px">'),
+        '<col style="width: 90px">',
+        '<col style="width: 260px">'
+      ].join('');
       header.innerHTML = komponenNilaiAktif.map(component => `<th>${escapeHtml(component.nama)}</th>`).join('');
       list.innerHTML = komponenNilaiAktif.length ? komponenNilaiAktif.map(component => `
         <span class="badge bg-light text-dark border p-2 d-inline-flex align-items-center gap-2">
