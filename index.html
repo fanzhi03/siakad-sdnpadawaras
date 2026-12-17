@@ -1596,29 +1596,45 @@
       if (nilaiDataContextAktif !== JSON.stringify([context.kelas, context.mapel, context.semester, context.tahun])) {
         return Swal.fire('Muat ulang data nilai', 'Klik Tampilkan untuk memuat konteks nilai yang dipilih sebelum impor.', 'warning');
       }
-      if (String((worksheetData[0] || [])[0] || '').trim().toLowerCase() === 'index' &&
-          String((worksheetData[0] || [])[1] || '').trim() === 'Kelas') {
+      if (normalizeIdentityClient((worksheetData[0] || [])[0]) === 'index' &&
+          normalizeIdentityClient((worksheetData[0] || [])[1]) === 'kelas') {
         worksheetData = worksheetData.map(row => (row || []).slice(1));
       }
-      const metadata = worksheetData.slice(0, 4).map(row => [
-        String((row || [])[0] || '').trim(),
-        String((row || [])[1] || '').trim()
-      ]);
       const expectedMetadata = [
         ['Kelas', context.kelas],
         ['Mata Pelajaran', context.mapel],
         ['Semester', context.semester],
         ['Tahun Ajaran', context.tahun]
       ];
-      if (!context.kelas || !context.mapel || worksheetData.length < 6 ||
-          expectedMetadata.some((item, index) => metadata[index][0] !== item[0] || metadata[index][1] !== item[1])) {
+      const metadata = new Map();
+      worksheetData.slice(0, 8).forEach(row => {
+        const cells = row || [];
+        cells.forEach((cell, index) => {
+          const label = normalizeIdentityClient(cell);
+          if (!expectedMetadata.some(item => normalizeIdentityClient(item[0]) === label)) return;
+          const value = cells.slice(index + 1).find(item => String(item === null || item === undefined ? '' : item).trim() !== '');
+          if (value !== undefined) metadata.set(label, String(value).trim());
+        });
+      });
+      const metadataMatches = expectedMetadata.every(([label, expected]) => {
+        const actual = metadata.get(normalizeIdentityClient(label));
+        if (actual === undefined) return false;
+        return label === 'Kelas'
+          ? normalizeNamaKelas(actual) === normalizeNamaKelas(expected)
+          : normalizeIdentityClient(actual) === normalizeIdentityClient(expected);
+      });
+      const headerRowIndex = worksheetData.findIndex(row => {
+        const cells = (row || []).map(value => String(value || '').trim());
+        const firstColumn = cells.findIndex(value => value === 'ID Siswa');
+        return firstColumn >= 0 && cells[firstColumn + 1] === 'NISN' && cells[firstColumn + 2] === 'Nama Siswa';
+      });
+      if (!context.kelas || !context.mapel || worksheetData.length < 6 || !metadataMatches || headerRowIndex < 0) {
         return Swal.fire('Format Excel tidak sesuai', 'Gunakan file ekspor nilai untuk kelas, mata pelajaran, semester, dan tahun ajaran yang sedang dipilih.', 'error');
       }
 
-      if (!Array.isArray(worksheetData[5])) {
-        return Swal.fire('Format Excel tidak sesuai', 'Baris judul kolom tidak ditemukan pada file.', 'error');
-      }
-      const headers = worksheetData[5].map(value => String(value || '').trim());
+      const headerRow = worksheetData[headerRowIndex].map(value => String(value || '').trim());
+      const idColumn = headerRow.indexOf('ID Siswa');
+      const headers = headerRow.slice(idColumn);
       const componentColumns = new Map();
       headers.forEach((header, index) => {
         const match = header.match(/^Komponen:.*\[([^\]]+)\]$/);
@@ -1627,7 +1643,7 @@
           else componentColumns.set(match[1], index);
         }
       });
-      if (headers[0] !== 'ID Siswa' || headers[1] !== 'NISN' || headers[2] !== 'Nama Siswa' ||
+      if (headers[1] !== 'NISN' || headers[2] !== 'Nama Siswa' ||
           !headers.includes('Nilai Akhir') || !headers.includes('Catatan Kompetensi') ||
           komponenNilaiAktif.some(component => componentColumns.get(String(component.id)) === undefined || componentColumns.get(String(component.id)) < 0) ||
           componentColumns.size !== komponenNilaiAktif.length) {
@@ -1639,10 +1655,10 @@
         .map(student => [String(student.id), student]));
       const processedIds = new Set();
       const gradesData = [];
-      for (let index = 6; index < worksheetData.length; index++) {
+      for (let index = headerRowIndex + 1; index < worksheetData.length; index++) {
         const row = worksheetData[index] || [];
-        const idSiswa = String(row[0] || '').trim();
-        const nisn = String(row[1] || '').trim().replace(/^'/, '');
+        const idSiswa = String(row[idColumn] || '').trim();
+        const nisn = String(row[idColumn + 1] || '').trim().replace(/^'/, '');
         if (!idSiswa && !nisn && row.every(value => String(value || '').trim() === '')) continue;
         const student = siswaAktif.get(idSiswa);
         if (!student || String(student.nisn || '').trim().replace(/^'/, '') !== nisn) {
@@ -1655,7 +1671,7 @@
 
         const komponen = [];
         for (const component of komponenNilaiAktif) {
-          const value = row[componentColumns.get(String(component.id))];
+          const value = row[idColumn + componentColumns.get(String(component.id))];
           const text = String(value === null || value === undefined ? '' : value).trim();
           if (!text) {
             komponen.push({ id: component.id, nilai: '' });
@@ -1670,7 +1686,7 @@
           }
           komponen.push({ id: component.id, nilai: score });
         }
-        const kompetensi = String(row[headers.indexOf('Catatan Kompetensi')] || '').trim();
+        const kompetensi = String(row[idColumn + headers.indexOf('Catatan Kompetensi')] || '').trim();
         if (komponen.every(component => component.nilai === '') && !kompetensi) continue;
         if (komponen.every(component => component.nilai === '')) {
           return Swal.fire('Nilai belum diisi', `Baris ${index + 1}: isi minimal satu komponen nilai untuk siswa yang memiliki catatan.`, 'warning');
@@ -2091,6 +2107,27 @@
         if(res.isConfirmed) { google.script.run.withSuccessHandler((res)=> { Swal.fire('Terhapus!',res.message,'success'); loadDataAkun(); }).withFailureHandler(err => Swal.fire('Error', err.message, 'error')).deleteAccount(id, sessionToken); }
       }); 
     }
+    // --- FUNGSI EXPORT (UNDUH) DATA SISWA KE CSV ---
+    //function exportSiswaCSV() {
+    //  if (dataSiswaArr.length === 0) return Swal.fire('Kosong', 'Tidak ada data siswa untuk diunduh', 'info');
+  
+    //  let csvContent = "data:text/csv;charset=utf-8,";
+    //  csvContent += "NISN,Nama Lengkap,Kelas,L/P,Tanggal Lahir,Alamat,Status,NIS\n"; // Header
+  
+    //  dataSiswaArr.forEach(row => {
+        // Tanda "=" di depan NISN agar Excel tidak menghilangkan angka 0 di depannya
+    //    let rowData = `="${row.nisn}",${row.nama},${row.kelas},${row.jk},${row.tglLahir},"${row.alamat}",${row.status},="${row.nis || ''}"`;
+    //    csvContent += rowData + "\n";
+    //  });
+  
+    //  const encodedUri = encodeURI(csvContent);
+    //  const link = document.createElement("a");
+    //  link.setAttribute("href", encodedUri);
+    //  link.setAttribute("download", "Data_Siswa_SIAKAD.csv");
+    //  document.body.appendChild(link);
+    //  link.click();
+    //  document.body.removeChild(link);
+    //}
     // --- FUNGSI EXPORT (UNDUH) DATA SISWA KE EXCEL (.XLSX) YANG RAPI ---
     function exportSiswaCSV() {
       if (dataSiswaArr.length === 0) {
