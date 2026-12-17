@@ -222,10 +222,11 @@
       #tab-laporan-nilai .rapor-print-background {
         display: block !important;
         position: fixed;
-        inset: 0;
+        top: -12mm;
+        left: -14mm;
         z-index: 0;
-        width: 100vw;
-        height: 100vh;
+        width: calc(100vw + 28mm);
+        height: calc(100vh + 27mm);
         object-fit: cover;
         opacity: 0.3;
         pointer-events: none;
@@ -300,10 +301,16 @@
         text-align: center;
         font-weight: bold;
       }
+      .rapor-table tbody th,
+      .rapor-table tbody td {
+        background-color: transparent !important;
+        box-shadow: none !important;
+      }
       .rapor-section-box {
         border: 1px solid #000 !important;
         border-radius: 0 !important;
         margin-top: 10px;
+        background-color: transparent !important;
         page-break-inside: avoid;
         break-inside: avoid;
       }
@@ -320,9 +327,21 @@
         padding: 6px 8px;
         font-size: 9.5pt;
         min-height: 45px;
+        background-color: transparent !important;
       }
       .val-akhir-cell { background-color: transparent !important; font-size: 10pt !important; }
-      .rapor-ttd-block { page-break-inside: avoid; break-inside: avoid; margin-top: 18px; font-size: 10pt; }
+      .rapor-ttd-block {
+        display: flex !important;
+        flex-direction: column;
+        min-height: 265mm;
+        page-break-before: always;
+        break-before: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        margin-top: 18px;
+        font-size: 10pt;
+      }
+      .rapor-ttd-block > .border-top { margin-top: auto !important; }
 
       /* Penyesuaian khusus agar Format Lengkap (banyak kolom) muat di A4 Portrait */
       .rapor-table.format-lengkap th, 
