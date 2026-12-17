@@ -1363,7 +1363,7 @@
         document.getElementById('inputTahunNilai').value
       ]);
       setTombolExcelNilaiAktif(true);
-      const siswaDiKelas = dataSiswaArr.filter(s => s.kelas === kelasPilih && s.status === 'Aktif');
+      const siswaDiKelas = dataSiswaArr.filter(s => normalizeNamaKelas(s.kelas) === normalizeNamaKelas(kelasPilih) && isSiswaAktif(s));
       tbody.innerHTML = '';
       if(siswaDiKelas.length === 0) { tbody.innerHTML = `<tr><td colspan="${5 + komponenNilaiAktif.length}" class="text-center text-danger">Tidak ada siswa aktif di kelas ini.</td></tr>`; return; }
 
@@ -1631,7 +1631,7 @@
       }
 
       const siswaAktif = new Map(dataSiswaArr
-        .filter(student => student.kelas === context.kelas && student.status === 'Aktif')
+        .filter(student => normalizeNamaKelas(student.kelas) === normalizeNamaKelas(context.kelas) && isSiswaAktif(student))
         .map(student => [String(student.id), student]));
       const processedIds = new Set();
       const gradesData = [];
@@ -1734,7 +1734,7 @@
       if(dataKelasArr.length === 0) { lapSiswa.innerHTML = '<tr><td colspan="5">Belum ada data.</td></tr>'; } 
       else {
         dataKelasArr.sort((a,b) => a.tingkat - b.tingkat).forEach(k => {
-          const siswaDiKelas = dataSiswaArr.filter(s => s.kelas === k.nama && s.status === 'Aktif');
+          const siswaDiKelas = dataSiswaArr.filter(s => normalizeNamaKelas(s.kelas) === normalizeNamaKelas(k.nama) && isSiswaAktif(s));
           const jmlL = siswaDiKelas.filter(s => s.jk === 'Laki-laki').length; const jmlP = siswaDiKelas.filter(s => s.jk === 'Perempuan').length;
           totalSiswaL += jmlL; totalSiswaP += jmlP; grandTotalSiswa += (jmlL + jmlP);
           lapSiswa.innerHTML += `<tr><td class="text-start fw-bold">${k.nama}</td><td class="text-start">${k.wali}</td><td>${jmlL}</td><td>${jmlP}</td><td class="fw-bold">${jmlL + jmlP}</td></tr>`;
@@ -1764,7 +1764,7 @@
       const kelasPilih = document.getElementById('filterKelasLaporan').value;
       document.getElementById('judulLaporanKelas').innerText = (kelasPilih === 'Semua') ? 'Daftar Siswa - Semua Kelas' : 'Daftar Siswa - ' + kelasPilih;
       const tbody = document.getElementById('laporanSiswaKelasBody'); tbody.innerHTML = '';
-      let dataDisaring = (kelasPilih === 'Semua') ? dataSiswaArr : dataSiswaArr.filter(s => s.kelas === kelasPilih);
+      let dataDisaring = (kelasPilih === 'Semua') ? dataSiswaArr : dataSiswaArr.filter(s => normalizeNamaKelas(s.kelas) === normalizeNamaKelas(kelasPilih));
       if(dataDisaring.length === 0) { tbody.innerHTML = '<tr><td colspan="6" class="text-center py-3 text-danger">Tidak ada data.</td></tr>'; } 
       else { dataDisaring.forEach((s, i) => { tbody.innerHTML += `<tr><td>${i+1}</td><td>${s.nisn}</td><td class="text-start fw-bold">${s.nama}</td><td>${s.jk === 'Laki-laki' ? 'L' : 'P'}</td><td>${s.tglLahir}</td><td>${s.status}</td></tr>`; }); }
     }
@@ -1776,7 +1776,7 @@
       const selSiswa = document.getElementById('lapNilaiSiswa');
       selSiswa.innerHTML = '<option value="" hidden>Pilih Siswa...</option>';
   
-      const siswaDiKelas = dataSiswaArr.filter(s => s.kelas === kelas && s.status === 'Aktif');
+      const siswaDiKelas = dataSiswaArr.filter(s => normalizeNamaKelas(s.kelas) === normalizeNamaKelas(kelas) && isSiswaAktif(s));
       siswaDiKelas.forEach(s => {
         selSiswa.innerHTML += `<option value="${s.id}">${s.nisn} - ${s.nama}</option>`;
       });
@@ -1917,13 +1917,16 @@
     
     function searchKelas() { const kw = document.getElementById('searchKelasInput').value.toLowerCase(); renderCardKelas(dataKelasArr.filter(r => String(r.kode).toLowerCase().includes(kw) || String(r.nama).toLowerCase().includes(kw))); }
     function normalizeNamaKelas(namaKelas) {
-      return String(namaKelas || '').trim().toLowerCase();
+      return String(namaKelas || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    }
+    function isSiswaAktif(siswa) {
+      return String(siswa.status || '').trim().toLowerCase() === 'aktif';
     }
     function countSiswaAktifDiKelas(namaKelas) {
       const kelasKey = normalizeNamaKelas(namaKelas);
       return dataSiswaArr.filter(s =>
         normalizeNamaKelas(s.kelas) === kelasKey &&
-        String(s.status || '').trim().toLowerCase() === 'aktif'
+        isSiswaAktif(s)
       ).length;
     }
     function renderCardKelas(data) { const container = document.getElementById('classCardContainer'); container.innerHTML = ''; if (data.length === 0) { container.innerHTML = '<div class="col-12"><div class="alert alert-warning text-center">Data kelas belum ditambahkan.</div></div>'; } else { data.sort((a,b) => a.tingkat - b.tingkat).forEach((row) => { let jmlSiswa = countSiswaAktifDiKelas(row.nama); container.innerHTML += `<div class="col-md-4 mb-4 d-flex align-items-stretch"><div class="card w-100 shadow-sm class-card" onclick="openSiswaDiKelas('${row.nama}')"><div class="card-header bg-success text-white d-flex justify-content-between align-items-center"><h5 class="mb-0 fw-bold">${row.nama}</h5><span class="badge bg-light text-success fw-bold">${row.kode}</span></div><div class="card-body d-flex flex-column"><p class="mb-2 text-muted"><i class="fas fa-user-tie me-2"></i>Wali: <strong>${row.wali}</strong></p><p class="mb-2 text-muted"><i class="fas fa-layer-group me-2"></i>Tingkat: Kelas ${row.tingkat}</p><p class="mb-4 text-muted"><i class="fas fa-calendar-alt me-2"></i>Tahun: ${row.tahun}</p><div class="mt-auto d-flex justify-content-between align-items-end"><div><h2 class="mb-0 text-success fw-bold">${jmlSiswa}</h2><small class="text-muted">Total Siswa Aktif</small></div><div class="no-print"><button class="btn btn-sm btn-warning text-white me-1" onclick="event.stopPropagation(); openModalKelas('edit','${row.id}')"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-danger" onclick="event.stopPropagation(); delKelas('${row.id}')"><i class="fas fa-trash"></i></button></div></div></div></div></div>`; }); } }
@@ -2406,7 +2409,7 @@
 
       listContainer.innerHTML = '';
       // Saring data siswa berdasarkan kelas yang dipilih
-      const siswaDiKelas = dataSiswaArr.filter(s => s.kelas === kelasAsal && s.status === 'Aktif');
+      const siswaDiKelas = dataSiswaArr.filter(s => normalizeNamaKelas(s.kelas) === normalizeNamaKelas(kelasAsal) && isSiswaAktif(s));
   
       if (siswaDiKelas.length === 0) {
         listContainer.innerHTML = '<div class="text-danger small text-center py-2">Tidak ada siswa aktif di kelas ini.</div>';
@@ -2492,7 +2495,7 @@
       tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4"><div class="spinner-border text-primary"></div></td></tr>';
   
       google.script.run.withSuccessHandler(dataTersimpan => {
-        const siswaDiKelas = dataSiswaArr.filter(s => s.kelas === kelas && s.status === 'Aktif');
+        const siswaDiKelas = dataSiswaArr.filter(s => normalizeNamaKelas(s.kelas) === normalizeNamaKelas(kelas) && isSiswaAktif(s));
         tbody.innerHTML = '';
         const editorCatatan = document.getElementById('editorCatatanRaporAbsensi');
         const selectSiswaCatatan = document.getElementById('selectSiswaCatatanRaporAbsensi');
@@ -2529,7 +2532,7 @@
     }
 
     function getKeputusanRaporDefault(siswa) {
-      const kelasSiswa = dataKelasArr.find(k => k.nama === siswa.kelas);
+      const kelasSiswa = dataKelasArr.find(k => normalizeNamaKelas(k.nama) === normalizeNamaKelas(siswa.kelas));
       const tingkat = kelasSiswa ? Number(kelasSiswa.tingkat) : 0;
       const angkaRomawi = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
       //return tingkat === 6 ? 'Lulus.' : (angkaRomawi[tingkat + 1] ? `Naik ke kelas ${angkaRomawi[tingkat + 1]}.` : '');
