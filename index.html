@@ -2599,7 +2599,7 @@
           option.textContent = `${s.nisn} - ${s.nama}`;
           selectSiswaCatatan.appendChild(option);
           tbody.innerHTML += `
-            <tr class="row-absensi" data-idsiswa="${s.id}">
+            <tr class="row-absensi" data-idsiswa="${escapeHtml(s.id)}" data-nisn="${escapeHtml(String(s.nisn || '').replace(/^'/, ''))}">
               <td class="text-center">${index + 1}</td>
               <td class="fw-bold text-start">${s.nama}</td>
               <td><input type="number" class="form-control val-sakit text-center" value="${d.sakit}" min="0"></td>
@@ -2795,6 +2795,7 @@
       rows.forEach(tr => {
         dataArray.push({
           id_siswa: tr.getAttribute('data-idsiswa'),
+          nisn: tr.getAttribute('data-nisn'),
           kelas: document.getElementById('selectKelasAbsensi').value,
           semester: document.getElementById('selectSemesterAbsensi').value,
           tahun: document.getElementById('inputTahunAbsensi').value,
