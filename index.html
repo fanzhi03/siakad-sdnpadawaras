@@ -1376,7 +1376,7 @@
           return `<td class="text-center no-print"><input type="number" class="form-control input-nilai mx-auto val-komponen" data-komponen-id="${escapeHtml(component.id)}" value="${escapeHtml(value)}" min="0" max="100" step="0.01" oninput="kalkulasiNilaiAkhir(this)" aria-label="${escapeHtml(component.nama)} - ${escapeHtml(s.nama)}"></td>`;
         }).join('');
         tbody.innerHTML += `
-          <tr data-idsiswa="${escapeHtml(s.id)}" data-namasiswa="${escapeHtml(s.nama)}" data-nilai-ada="${Boolean(nilai && nilai.ada)}">
+          <tr data-idsiswa="${escapeHtml(s.id)}" data-nisn="${escapeHtml(String(s.nisn || '').replace(/^'/, ''))}" data-namasiswa="${escapeHtml(s.nama)}" data-nilai-ada="${Boolean(nilai && nilai.ada)}">
             <td class="text-center">${index + 1}</td>
             <td class="text-center">${escapeHtml(s.nisn)}</td>
             <td class="fw-bold text-start">${escapeHtml(s.nama)}</td>
@@ -1479,6 +1479,7 @@
       const akhir = Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length * 100) / 100;
       return {
         id_siswa: tr.dataset.idsiswa,
+        nisn: tr.dataset.nisn,
         nama: tr.dataset.namasiswa,
         kelas: document.getElementById('selectKelasNilai').value,
         mapel: document.getElementById('selectMapelNilai').value,
@@ -1693,6 +1694,7 @@
         }
         gradesData.push({
           id_siswa: student.id,
+          nisn: String(student.nisn || '').replace(/^'/, ''),
           nama: student.nama,
           kelas: context.kelas,
           mapel: context.mapel,
