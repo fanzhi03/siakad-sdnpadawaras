@@ -936,6 +936,12 @@
             Tulis berurutan tanpa baris judul (Header):<br>
             <i>NISN, Nama, Kelas, Jenis Kelamin(Laki-laki/Perempuan), Tanggal Lahir, Alamat, Status(Aktif), NIS (opsional)</i>
           </div>
+          <!-- TAMBAHKAN TOMBOL INI -->
+          <div class="mb-3">
+            <button type="button" class="btn btn-sm btn-outline-success w-100" onclick="downloadTemplateImportSiswa()">
+              <i class="fas fa-download me-1"></i> Unduh Contoh Template Excel (.xlsx)
+            </button>
+          </div>
           <input type="file" id="fileImportSiswa" class="form-control" accept=".csv, .xlsx, .xls">
           <div class="text-end mt-4">
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
@@ -2061,6 +2067,54 @@
     function openModalImportSiswa() {
       document.getElementById('fileImportSiswa').value = '';
       modalImportSiswa.show();
+    }
+    // --- FUNGSI UNDUH TEMPLATE IMPORT SISWA (.XLSX) ---
+    function downloadTemplateImportSiswa() {
+      // 1. Sheet Pertama: Data contoh tanpa header (siap diisi & langsung diimport)
+      const dataContoh = [
+        ["0148312345", "Budi Santoso", "Kelas 1", "Laki-laki", "2019-05-15", "Kp. Padawaras, RT 01/02", "Aktif", "2026001"],
+      ];
+
+      const wsData = XLSX.utils.aoa_to_sheet(dataContoh);
+      wsData['!cols'] = [
+        { wch: 16 }, // NISN
+        { wch: 24 }, // Nama
+        { wch: 12 }, // Kelas
+        { wch: 15 }, // JK
+        { wch: 15 }, // Tanggal Lahir
+        { wch: 28 }, // Alamat
+        { wch: 12 }, // Status
+        { wch: 14 }  // NIS
+      ];
+
+      // 2. Sheet Kedua: Panduan Kolom sebagai referensi
+      const panduan = [
+        ["NISN", "Nama Lengkap", "Kelas", "Jenis Kelamin", "Tanggal Lahir", "Alamat", "Status", "NIS (Opsional)"],
+        ["Kolom A", "Kolom B", "Kolom C", "Kolom D", "Kolom E", "Kolom F", "Kolom G", "Kolom H"],
+        [
+          "Teks/Angka 10 digit (contoh: 0148312345)",
+          "Nama lengkap siswa",
+          "Harus sama dengan Data Kelas (contoh: Kelas 1)",
+          "Laki-laki atau Perempuan",
+          "Format YYYY-MM-DD (contoh: 2019-05-15)",
+          "Alamat lengkap siswa",
+          "Aktif / Lulus / Pindah (default: Aktif)",
+          "Boleh dikosongkan"
+        ]
+      ];
+
+      const wsPanduan = XLSX.utils.aoa_to_sheet(panduan);
+      wsPanduan['!cols'] = [
+        { wch: 24 }, { wch: 24 }, { wch: 24 }, { wch: 22 },
+        { wch: 24 }, { wch: 28 }, { wch: 24 }, { wch: 18 }
+      ];
+
+      // 3. Gabungkan ke dalam satu file Excel dan unduh
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, wsData, "Format_Import_Tanpa_Header");
+      XLSX.utils.book_append_sheet(wb, wsPanduan, "Panduan_Kolom");
+
+      XLSX.writeFile(wb, "Contoh_Format_Import_Siswa_SIAKAD.xlsx");
     }
     // --- FUNGSI BACA DAN UPLOAD DATA CSV (DIPERBARUI) ---
     function parseCSVLine(line, delimiter) {
