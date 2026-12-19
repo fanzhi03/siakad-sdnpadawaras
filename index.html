@@ -216,6 +216,10 @@
         size: A4 portrait;
         margin: 12mm 14mm 15mm;
       }
+      @page rapor-cover {
+        size: A4 portrait;
+        margin: 0;
+      }
       
       body { background-color: #fff !important; font-family: Arial, Helvetica, sans-serif !important; font-size: 10.5pt; color: #000 !important; }
       .sidebar, .sidebar-backdrop, .mobile-topbar, .btn, select, input, #laporanTabs, h2.page-header-title, .no-print { display: none !important; }
@@ -226,6 +230,8 @@
 
       #tab-laporan-nilai.cetak-aktif { page: rapor; }
       #tab-laporan-nilai > .card { margin: 0 !important; }
+      #tab-laporan-nilai .rapor-cover-print { page: rapor-cover; }
+      #tab-laporan-nilai .rapor-cover-print ~ * { page: rapor; }
       .table-responsive { overflow: visible !important; }
       #tab-laporan-nilai .rapor-print-background {
         display: block !important;
@@ -346,15 +352,12 @@
       }
       .val-akhir-cell { background-color: transparent !important; font-size: 10pt !important; }
       .rapor-ttd-block {
-        display: flex !important;
-        flex-direction: column;
-        min-height: 160mm;
+        display: block !important;
         page-break-inside: avoid;
         break-inside: avoid;
         margin-top: 8mm;
         font-size: 10pt;
       }
-      .rapor-ttd-block > .border-top { margin-top: auto !important; }
       #tab-laporan-nilai > .card > .print-header:not(.rapor-ttd-block) { margin-top: 0 !important; }
 
       /* Penyesuaian khusus agar Format Lengkap (banyak kolom) muat di A4 Portrait */
@@ -806,9 +809,7 @@
                   </div>
                 </div>
               </div>
-              <div class="mt-4 pt-2 border-top d-flex justify-content-between" style="font-size: 8pt; font-weight: bold;">
-                <span id="footerRaporIdentitas">-</span>
-              </div>
+              <div class="rapor-footer-print" id="footerRaporIdentitas" aria-hidden="true">-</div>
             </div>
           </div>
 
@@ -1842,16 +1843,38 @@
       document.querySelectorAll('.tanggalCetakSingkat').forEach(el => el.innerText = tgl.toLocaleDateString('id-ID', optionsSingkat));
 
       const originalTitle = document.title;
+      let footerStyle = null;
       if (areaId === 'tab-laporan-nilai') {
         const namaSiswa = document.getElementById('lblLapSiswaNama').innerText.trim().replace(/\s+/g, '_');
         const sem = document.getElementById('lblLapSemester').innerText.trim();
         document.title = `Rapor_${namaSiswa}_Sem_${sem}`;
+        const footerText = document.getElementById('footerRaporIdentitas').textContent.trim();
+        const previousFooterStyle = document.getElementById('raporFooterPageStyle');
+        if (previousFooterStyle) previousFooterStyle.remove();
+        footerStyle = document.createElement('style');
+        footerStyle.id = 'raporFooterPageStyle';
+        footerStyle.textContent = `@media print {
+          @page rapor {
+            @bottom-left {
+              content: ${JSON.stringify(footerText)};
+              display: block;
+              width: 100%;
+              border-top: 1px solid #000;
+              padding-top: 2mm;
+              font: bold 8pt Arial, Helvetica, sans-serif;
+              text-align: left;
+              vertical-align: top;
+            }
+          }
+        }`;
+        document.head.appendChild(footerStyle);
       }
 
       document.getElementById(areaId).classList.add('cetak-aktif');
       window.print();
       setTimeout(() => {
         document.getElementById(areaId).classList.remove('cetak-aktif');
+        if (footerStyle) footerStyle.remove();
         document.title = originalTitle;
       }, 500);
     }
