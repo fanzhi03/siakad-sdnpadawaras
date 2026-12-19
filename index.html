@@ -214,7 +214,7 @@
       /* Mengatur halaman cetak untuk laporan nilai agar sesuai dengan ukuran kertas A4 potrait dan menghilangkan margin default browser */
       @page rapor {
         size: A4 portrait;
-        margin: 0;
+        margin: 12mm 14mm 15mm 14mm;
       }
       
       body { background-color: #fff !important; font-family: Arial, Helvetica, sans-serif !important; font-size: 10.5pt; color: #000 !important; }
@@ -225,7 +225,7 @@
       .cetak-container.cetak-aktif { display: block !important; }
 
       #tab-laporan-nilai.cetak-aktif { page: rapor; }
-      #tab-laporan-nilai > .card { margin: 0 14mm !important; }
+      #tab-laporan-nilai > .card { margin: 0 !important; }
       .table-responsive { overflow: visible !important; }
       #tab-laporan-nilai .rapor-print-background {
         display: block !important;
@@ -276,9 +276,9 @@
         align-items: center;
         text-align: center;
         box-sizing: border-box !important;
-        height: 268mm;
-        min-height: 268mm;
-        padding: 30mm 10mm 0;
+        height: 270mm;
+        min-height: 270mm;
+        padding: 18mm 10mm 12mm;
         page-break-after: always;
         break-after: page;
         break-inside: avoid;
@@ -294,7 +294,7 @@
       .rapor-cover-print .cover-box-val { font-size: 12pt; font-weight: bold; margin-bottom: 0; }
       .rapor-cover-print #coverSiswaNama { margin-bottom: 42px; }
       .rapor-cover-print .cover-footer { flex-shrink: 0; margin-top: 30mm; font-size: 12pt; font-weight: bold; line-height: 1.4; }
-      #tab-laporan-nilai > .card > .print-header:not(.rapor-ttd-block) { margin-top: 12mm !important; }
+      #tab-laporan-nilai > .card > .print-header:not(.rapor-ttd-block) { margin-top: 0 !important; }
 
       /* Tabel Rapor Standar */
       .rapor-table, .rapor-table th, .rapor-table td {
@@ -342,14 +342,20 @@
       .rapor-ttd-block {
         display: flex !important;
         flex-direction: column;
+        box-sizing: border-box;
+        height: 270mm;
         min-height: 270mm;
         page-break-before: always;
         break-before: page;
         page-break-inside: avoid;
         break-inside: avoid;
-        margin-top: 12mm;
+        margin: 0;
+        padding-top: 18mm;
+        padding-bottom: 10mm;
         font-size: 10pt;
       }
+      .rapor-ttd-block .ttd-name { margin-top: 14mm; }
+      .rapor-ttd-block .ttd-row-kepsek { margin-top: 16mm; }
       .rapor-ttd-block > .border-top { margin-top: auto !important; }
 
       /* Penyesuaian khusus agar Format Lengkap (banyak kolom) muat di A4 Portrait */
@@ -780,23 +786,20 @@
               <div class="print-header rapor-ttd-block" style="display:none;">
                 <div class="row text-center">
                   <div class="col-5">
-                    <p class="mb-5"><br>Orang Tua/Wali,</p>
-                    <br>
-                    <p class="mb-0">.........................................</p>
+                    <p class="mb-1">Orang Tua/Wali,</p>
+                    <p class="ttd-name mb-0">.........................................</p>
                   </div>
                   <div class="col-2"></div>
                   <div class="col-5">
-                    <p class="mb-5">Tasikmalaya, <span class="tanggalCetakSingkat"></span><br>Wali Kelas,</p>
-                    <br>
-                    <p class="fw-bold mb-0" id="ttdWaliNama">.........................................</p>
+                    <p class="mb-1">Tasikmalaya, <span class="tanggalCetakSingkat"></span><br>Wali Kelas,</p>
+                    <p class="ttd-name fw-bold mb-0" id="ttdWaliNama">.........................................</p>
                     <p class="mb-0">NIP. <span id="ttdWaliNip">-</span></p>
                   </div>
                 </div>
-                <div class="row text-center mt-4">
+                <div class="row text-center ttd-row-kepsek">
                   <div class="col-12">
-                    <p class="mb-5">Mengetahui,<br>Kepala Sekolah,</p>
-                    <br>
-                    <p class="fw-bold mb-0" id="ttdKepsekNama">.........................................</p>
+                    <p class="mb-1">Mengetahui,<br>Kepala Sekolah,</p>
+                    <p class="ttd-name fw-bold mb-0" id="ttdKepsekNama">.........................................</p>
                     <p class="mb-0">NIP. <span id="ttdKepsekNip">-</span></p>
                   </div>
                 </div>
