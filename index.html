@@ -216,10 +216,6 @@
         size: A4 portrait;
         margin: 12mm 14mm 15mm;
       }
-      @page rapor-cover {
-        size: A4 portrait;
-        margin: 0;
-      }
       
       body { background-color: #fff !important; font-family: Arial, Helvetica, sans-serif !important; font-size: 10.5pt; color: #000 !important; }
       .sidebar, .sidebar-backdrop, .mobile-topbar, .btn, select, input, #laporanTabs, h2.page-header-title, .no-print { display: none !important; }
@@ -230,8 +226,6 @@
 
       #tab-laporan-nilai.cetak-aktif { page: rapor; }
       #tab-laporan-nilai > .card { margin: 0 !important; }
-      #tab-laporan-nilai .rapor-cover-print { page: rapor-cover; }
-      #tab-laporan-nilai .rapor-cover-print ~ * { page: rapor; }
       .table-responsive { overflow: visible !important; }
       #tab-laporan-nilai .rapor-print-background {
         display: block !important;
@@ -255,35 +249,6 @@
       .class-report-table, .summary-student-table, .summary-staff-table,
       .grade-entry-table, .attendance-entry-table, .kokurikuler-entry-table,
       .ekstrakurikuler-entry-table, .rapor-table { min-width: 0 !important; }
-      #tab-laporan-nilai .grade-report-table {
-        width: 100% !important;
-        max-width: 100% !important;
-        table-layout: fixed !important;
-      }
-      #tab-laporan-nilai .grade-report-table th,
-      #tab-laporan-nilai .grade-report-table td {
-        box-sizing: border-box;
-        overflow-wrap: anywhere;
-      }
-      #tab-laporan-nilai .grade-report-table .grade-component-value {
-        min-width: 0 !important;
-        width: auto !important;
-      }
-      #tab-laporan-nilai .grade-report-table .grade-note,
-      #tab-laporan-nilai .grade-report-table.format-lengkap .grade-note {
-        min-width: 0 !important;
-        overflow-wrap: anywhere !important;
-        word-break: break-word;
-      }
-      .rapor-ttd-block { width: 100%; }
-      .rapor-ttd-block > .row {
-        width: 100%;
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-      }
-      .rapor-ttd-block .col-5,
-      .rapor-ttd-block .col-2 { min-width: 0; }
-      .rapor-ttd-block p { overflow-wrap: anywhere; }
       #kopLaporanNilai > .col-7,
       #areaRaporAbsensi .col-7 {
         flex: 0 0 58.333333% !important;
@@ -381,12 +346,15 @@
       }
       .val-akhir-cell { background-color: transparent !important; font-size: 10pt !important; }
       .rapor-ttd-block {
-        display: block !important;
+        display: flex !important;
+        flex-direction: column;
+        min-height: 150mm;
         page-break-inside: avoid;
         break-inside: avoid;
         margin-top: 8mm;
         font-size: 10pt;
       }
+      .rapor-ttd-block > .border-top { margin-top: auto !important; }
       #tab-laporan-nilai > .card > .print-header:not(.rapor-ttd-block) { margin-top: 0 !important; }
 
       /* Penyesuaian khusus agar Format Lengkap (banyak kolom) muat di A4 Portrait */
@@ -838,10 +806,12 @@
                   </div>
                 </div>
               </div>
-              <div class="rapor-footer-print" id="footerRaporIdentitas" aria-hidden="true">-</div>
+              <!--Footer rapor identitas-->
+              <div class="mt-4 pt-2 border-top d-flex justify-content-between" style="font-size: 8pt; font-weight: bold;">
+                <span id="footerRaporIdentitas">-</span>
+              </div>
             </div>
           </div>
-
         </div>
       </div>
       <!-- HALAMAN: ABSENSI & CATATAN -->
@@ -1872,38 +1842,16 @@
       document.querySelectorAll('.tanggalCetakSingkat').forEach(el => el.innerText = tgl.toLocaleDateString('id-ID', optionsSingkat));
 
       const originalTitle = document.title;
-      let footerStyle = null;
       if (areaId === 'tab-laporan-nilai') {
         const namaSiswa = document.getElementById('lblLapSiswaNama').innerText.trim().replace(/\s+/g, '_');
         const sem = document.getElementById('lblLapSemester').innerText.trim();
         document.title = `Rapor_${namaSiswa}_Sem_${sem}`;
-        const footerText = document.getElementById('footerRaporIdentitas').textContent.trim();
-        const previousFooterStyle = document.getElementById('raporFooterPageStyle');
-        if (previousFooterStyle) previousFooterStyle.remove();
-        footerStyle = document.createElement('style');
-        footerStyle.id = 'raporFooterPageStyle';
-        footerStyle.textContent = `@media print {
-          @page rapor {
-            @bottom-left {
-              content: ${JSON.stringify(footerText)};
-              display: block;
-              width: 100%;
-              border-top: 1px solid #000;
-              padding-top: 2mm;
-              font: bold 8pt Arial, Helvetica, sans-serif;
-              text-align: left;
-              vertical-align: top;
-            }
-          }
-        }`;
-        document.head.appendChild(footerStyle);
       }
 
       document.getElementById(areaId).classList.add('cetak-aktif');
       window.print();
       setTimeout(() => {
         document.getElementById(areaId).classList.remove('cetak-aktif');
-        if (footerStyle) footerStyle.remove();
         document.title = originalTitle;
       }, 500);
     }
@@ -3000,30 +2948,22 @@
         
         if(formatLap === 'lengkap') {
           tableEl.classList.add('format-lengkap');
-          tableEl.style.width = '100%';
-          tableEl.style.tableLayout = 'fixed';
-          const componentWidth = komponenRapor.length
-            ? Math.min(7, 43 / komponenRapor.length)
-            : 0;
-          const noteWidth = 100 - 4 - 20 - 8 - componentWidth * komponenRapor.length;
           thead.innerHTML = `
             <tr>
-              <th style="width:4%">No</th>
-              <th style="width:20%">Mata Pelajaran</th>
-              ${komponenRapor.map(component => `<th class="text-center" style="width:${componentWidth}%">${escapeHtml(component.nama)}</th>`).join('')}
-              <th style="width:8%" class="text-center fw-bold">Nilai<br>Akhir</th>
-              <th style="width:${noteWidth}%">Capaian Kompetensi</th>
+              <th width="4%">No</th>
+              <th width="22%">Mata Pelajaran</th>
+              ${komponenRapor.map(component => `<th class="text-center">${escapeHtml(component.nama)}</th>`).join('')}
+              <th width="8%" class="text-center fw-bold">Nilai<br>Akhir</th>
+              <th>Capaian Kompetensi</th>
             </tr>`;
         } else {
           tableEl.classList.remove('format-lengkap');
-          tableEl.style.width = '100%';
-          tableEl.style.tableLayout = 'fixed';
           thead.innerHTML = `
             <tr>
-              <th style="width:6%">No</th>
-              <th style="width:30%">Mata Pelajaran</th>
-              <th style="width:10%" class="text-center fw-bold">Nilai<br>Akhir</th>
-              <th style="width:54%">Capaian Kompetensi</th>
+              <th width="6%">No</th>
+              <th width="30%">Mata Pelajaran</th>
+              <th width="10%" class="text-center fw-bold">Nilai<br>Akhir</th>
+              <th>Capaian Kompetensi</th>
             </tr>`;
         }
 
