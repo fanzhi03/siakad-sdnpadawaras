@@ -171,7 +171,15 @@
     
     /* CSS KHUSUS CETAK LAPORAN */
     /* Styling Rapor agar rapi baik di layar web maupun saat dicetak */
-    .rapor-cover-print, .rapor-footer-print, .rapor-print-background { display: none; }
+    .rapor-cover-print, .rapor-footer-print, .rapor-print-background, .rapor-cover-bg { display: none; }
+    .rapor-print-shell, .rapor-print-shell > tbody, .rapor-print-shell > tbody > tr, .rapor-print-shell > tbody > tr > td {
+      display: block;
+      width: 100%;
+      border: none;
+      padding: 0;
+      background: transparent;
+    }
+    .rapor-print-shell > thead, .rapor-print-shell > tfoot { display: none; }
     .rapor-table th, .rapor-table td {
       border: 1px solid #dee2e6;
       padding: 0.6rem 0.75rem;
@@ -211,35 +219,10 @@
         size: A4 portrait;
         margin: 12mm 14mm 15mm 14mm;
       }
-      /* Area isi rapor mengikuti margin kertas pada setiap halaman A4. */
+      /* Latar belakang rapor memenuhi seluruh kertas A4; margin isi diatur di shell cetak. */
       @page rapor {
         size: A4 portrait;
-        margin: 12mm 14mm 18mm 14mm;
-        @bottom-left {
-          content: "";
-          width: 100%;
-          vertical-align: top;
-          padding-top: 6px;
-          margin-top: 4mm;
-          border-top: 1px solid #dee2e6;
-          font-family: Arial, Helvetica, sans-serif;
-          font-size: 8pt;
-          font-weight: bold;
-          color: #000;
-          text-align: left;
-          white-space: nowrap;
-        }
-        @bottom-center { content: none; }
-        @bottom-right { content: none; }
-      }
-      @page rapor:first {
-        margin: 12mm 14mm 15mm 14mm;
-        @bottom-left {
-          content: none;
-          border-top: none;
-        }
-        @bottom-center { content: none; }
-        @bottom-right { content: none; }
+        margin: 0;
       }
       
       body { background-color: #fff !important; font-family: Arial, Helvetica, sans-serif !important; font-size: 10.5pt; color: #000 !important; }
@@ -258,18 +241,56 @@
         top: 0;
         left: 0;
         z-index: 0;
-        width: 100vw;
-        height: 100vh;
+        width: 210mm;
+        height: 297mm;
         object-fit: cover;
         opacity: 0.3;
         pointer-events: none;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
-      #tab-laporan-nilai .rapor-cover-print,
-      #tab-laporan-nilai .rapor-cover-print ~ * {
-        position: relative;
+      #tab-laporan-nilai .rapor-footer-print {
+        display: block !important;
+        position: fixed;
+        bottom: 8mm;
+        left: 14mm;
+        right: 14mm;
         z-index: 1;
+        padding-top: 6px;
+        border-top: 1px solid #dee2e6;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 8pt;
+        font-weight: bold;
+        color: #000;
+        text-align: left;
+        pointer-events: none;
+      }
+      #tab-laporan-nilai .rapor-print-shell {
+        display: table !important;
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+      #tab-laporan-nilai .rapor-print-shell > thead { display: table-header-group !important; }
+      #tab-laporan-nilai .rapor-print-shell > tfoot { display: table-footer-group !important; }
+      #tab-laporan-nilai .rapor-print-shell > tbody { display: table-row-group !important; }
+      #tab-laporan-nilai .rapor-print-shell > thead > tr,
+      #tab-laporan-nilai .rapor-print-shell > tfoot > tr,
+      #tab-laporan-nilai .rapor-print-shell > tbody > tr { display: table-row !important; }
+      #tab-laporan-nilai .rapor-print-shell > thead > tr > td,
+      #tab-laporan-nilai .rapor-print-shell > tfoot > tr > td,
+      #tab-laporan-nilai .rapor-print-shell > tbody > tr > td {
+        display: table-cell !important;
+        border: none !important;
+        padding: 0 !important;
+        background: transparent !important;
+      }
+      #tab-laporan-nilai .rapor-print-top-gap { height: 12mm; }
+      #tab-laporan-nilai .rapor-print-bottom-gap { height: 18mm; }
+      #tab-laporan-nilai .rapor-print-shell > tbody > tr > td.rapor-print-body-cell {
+        padding: 0 14mm !important;
       }
       .class-report-table, .summary-student-table, .summary-staff-table,
       .grade-entry-table, .attendance-entry-table, .kokurikuler-entry-table,
@@ -301,12 +322,37 @@
         align-items: center;
         text-align: center;
         box-sizing: border-box !important;
-        height: 268mm;
-        min-height: 268mm;
-        padding: 30mm 10mm 0;
+        position: relative;
+        z-index: 5;
+        width: 210mm;
+        height: 297mm;
+        min-height: 297mm;
+        overflow: hidden;
+        padding: 42mm 24mm 15mm;
+        background-color: #fff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
         page-break-after: always;
         break-after: page;
         break-inside: avoid;
+      }
+      #tab-laporan-nilai .rapor-cover-bg {
+        display: block !important;
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 0;
+        width: 210mm;
+        height: 297mm;
+        object-fit: cover;
+        opacity: 0.3;
+        pointer-events: none;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      #tab-laporan-nilai .rapor-cover-print > :not(.rapor-cover-bg) {
+        position: relative;
+        z-index: 1;
       }
       .rapor-cover-print .cover-title { margin-bottom: 23mm; font-size: 15pt; font-weight: bold; line-height: 1.2; letter-spacing: 0.5px; }
       .rapor-cover-print .cover-logo { display: block; width: 45mm; height: 45mm; object-fit: contain; margin: 0 auto 18mm; }
@@ -378,7 +424,7 @@
         font-size: 10pt;
       }
       #tab-laporan-nilai .rapor-footer-identitas { display: none !important; }
-      #tab-laporan-nilai > .card > .print-header:not(.rapor-ttd-block) { margin-top: 0 !important; }
+      #tab-laporan-nilai .rapor-print-body-cell > .print-header:not(.rapor-ttd-block) { margin-top: 0 !important; }
 
       /* Penyesuaian khusus agar Format Lengkap (banyak kolom) muat di A4 Portrait */
       .rapor-table.format-lengkap th, 
@@ -686,8 +732,10 @@
 
             <div class="card p-4 shadow-sm">
               <img src="background.jpeg" alt="" class="rapor-print-background" aria-hidden="true">
+              <div class="rapor-footer-print"><span id="footerRaporIdentitasPrint">-</span></div>
               <!-- HALAMAN 1: SAMPUL / COVER RAPOR (MUNCUL SAAT PRINT) -->
               <div class="rapor-cover-print">
+                <img src="background.jpeg" alt="" class="rapor-cover-bg" aria-hidden="true">
                 <div class="cover-title">
                   LAPORAN<br>
                   HASIL BELAJAR PESERTA DIDIK<br>
@@ -712,6 +760,12 @@
               </div>
 
               <!-- HALAMAN 2+: ISI LAPORAN HASIL BELAJAR (RAPOR) -->
+              <table class="rapor-print-shell">
+                <thead><tr><td><div class="rapor-print-top-gap"></div></td></tr></thead>
+                <tfoot><tr><td><div class="rapor-print-bottom-gap"></div></td></tr></tfoot>
+                <tbody>
+                  <tr>
+                    <td class="rapor-print-body-cell">
               <div class="text-center mb-3 print-header" style="display:none;">
                 <h5 class="mb-2 text-uppercase fw-bold" style="font-size: 12pt;">LAPORAN HASIL BELAJAR (RAPOR)</h5>
               </div>
@@ -833,6 +887,10 @@
               <div class="mt-4 pt-2 border-top d-flex justify-content-between rapor-footer-identitas" style="font-size: 8pt; font-weight: bold;">
                 <span id="footerRaporIdentitas">-</span>
               </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -1859,20 +1917,12 @@
       //window.print();
       //setTimeout(() => { document.getElementById(areaId).classList.remove('cetak-aktif'); }, 500);
     //}
-    function syncRaporPrintFooterStyle() {
+    function syncRaporPrintFooter() {
       const footerEl = document.getElementById('footerRaporIdentitas');
-      const footerText = footerEl ? footerEl.innerText.trim() : '';
-      let styleEl = document.getElementById('rapor-print-footer-style');
-      if (!styleEl) {
-        styleEl = document.createElement('style');
-        styleEl.id = 'rapor-print-footer-style';
-        document.head.appendChild(styleEl);
+      const printFooterEl = document.getElementById('footerRaporIdentitasPrint');
+      if (footerEl && printFooterEl) {
+        printFooterEl.innerText = footerEl.innerText.trim() || '-';
       }
-      const escaped = footerText
-        .replace(/\\/g, '\\\\')
-        .replace(/"/g, '\\"')
-        .replace(/[\r\n]+/g, ' ');
-      styleEl.textContent = `@media print { @page rapor { @bottom-left { content: "${escaped}"; } } @page rapor:first { @bottom-left { content: none; border-top: none; } } }`;
     }
 
     function cetakLaporan(areaId) {
@@ -1882,7 +1932,7 @@
 
       const originalTitle = document.title;
       if (areaId === 'tab-laporan-nilai') {
-        syncRaporPrintFooterStyle();
+        syncRaporPrintFooter();
         const namaSiswa = document.getElementById('lblLapSiswaNama').innerText.trim().replace(/\s+/g, '_');
         const sem = document.getElementById('lblLapSemester').innerText.trim();
         document.title = `Rapor_${namaSiswa}_Sem_${sem}`;
@@ -2918,7 +2968,7 @@
       document.getElementById('lblLapSemester').innerText = semAngka;
       document.getElementById('lblLapTahun').innerText = tahunPilih;
       document.getElementById('footerRaporIdentitas').innerText = `${siswaInfo.nama.toUpperCase()} - TA ${tahunPilih}-${semAngka}`;
-      syncRaporPrintFooterStyle();
+      syncRaporPrintFooter();
       document.getElementById('kopLaporanNilai').style.display = 'flex';
 
       const thead = document.getElementById('theadLaporanNilai');
