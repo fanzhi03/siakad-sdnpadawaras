@@ -214,10 +214,6 @@
       /* Mengatur halaman cetak untuk laporan nilai agar sesuai dengan ukuran kertas A4 potrait dan menghilangkan margin default browser */
       @page rapor {
         size: A4 portrait;
-        margin: 0 0 16mm;
-      }
-      @page rapor:first {
-        size: A4 portrait;
         margin: 0;
       }
       
@@ -307,15 +303,6 @@
         padding: 5px 7px !important;
         font-size: 9.5pt !important;
       }
-      .rapor-table {
-        width: 100% !important;
-        margin-bottom: 4mm !important;
-      }
-      .rapor-table thead { display: table-header-group; }
-      .rapor-table tr {
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-      }
       .rapor-table thead th {
         background-color: #e6d5df !important;
         -webkit-print-color-adjust: exact;
@@ -331,8 +318,7 @@
       .rapor-section-box {
         border: 1px solid #000 !important;
         border-radius: 0 !important;
-        margin-top: 4mm !important;
-        margin-bottom: 4mm !important;
+        margin-top: 10px;
         background-color: transparent !important;
         page-break-inside: avoid;
         break-inside: avoid;
@@ -356,33 +342,15 @@
       .rapor-ttd-block {
         display: flex !important;
         flex-direction: column;
+        min-height: 270mm;
         page-break-before: always;
         break-before: page;
         page-break-inside: avoid;
         break-inside: avoid;
-        margin-top: 8mm;
+        margin-top: 12mm;
         font-size: 10pt;
       }
-      .rapor-ttd-block .ttd-signature-space { height: 12mm; }
-      .rapor-ttd-block .row.text-center.mt-4 { margin-top: 4mm !important; }
-      .rapor-footer-print {
-        display: block !important;
-        position: fixed !important;
-        z-index: 2 !important;
-        right: 14mm;
-        bottom: -9mm;
-        left: 14mm;
-        border-top: 1px solid #777;
-        padding-top: 2mm;
-        font-size: 8pt;
-        font-weight: bold;
-      }
-      .rapor-cover-print {
-        height: 297mm !important;
-        min-height: 297mm !important;
-        position: relative !important;
-        z-index: 3 !important;
-      }
+      .rapor-ttd-block > .border-top { margin-top: auto !important; }
 
       /* Penyesuaian khusus agar Format Lengkap (banyak kolom) muat di A4 Portrait */
       .rapor-table.format-lengkap th, 
@@ -812,29 +780,29 @@
               <div class="print-header rapor-ttd-block" style="display:none;">
                 <div class="row text-center">
                   <div class="col-5">
-                    <p class="mb-0 mt-2">Orang Tua/Wali,</p>
-                    <div class="ttd-signature-space"></div>
+                    <p class="mb-5"><br>Orang Tua/Wali,</p>
+                    <br>
                     <p class="mb-0">.........................................</p>
                   </div>
                   <div class="col-2"></div>
                   <div class="col-5">
-                    <p class="mb-0">Tasikmalaya, <span class="tanggalCetakSingkat"></span><br>Wali Kelas,</p>
-                    <div class="ttd-signature-space"></div>
+                    <p class="mb-5">Tasikmalaya, <span class="tanggalCetakSingkat"></span><br>Wali Kelas,</p>
+                    <br>
                     <p class="fw-bold mb-0" id="ttdWaliNama">.........................................</p>
                     <p class="mb-0">NIP. <span id="ttdWaliNip">-</span></p>
                   </div>
                 </div>
                 <div class="row text-center mt-4">
                   <div class="col-12">
-                    <p class="mb-0">Mengetahui,<br>Kepala Sekolah,</p>
-                    <div class="ttd-signature-space"></div>
+                    <p class="mb-5">Mengetahui,<br>Kepala Sekolah,</p>
+                    <br>
                     <p class="fw-bold mb-0" id="ttdKepsekNama">.........................................</p>
                     <p class="mb-0">NIP. <span id="ttdKepsekNip">-</span></p>
                   </div>
                 </div>
-              </div>
-              <div class="rapor-footer-print" style="display:none;">
-                <span id="footerRaporIdentitas">-</span>
+                <div class="mt-4 pt-2 border-top d-flex justify-content-between" style="font-size: 8pt; font-weight: bold;">
+                  <span id="footerRaporIdentitas">-</span>
+                </div>
               </div>
             </div>
           </div>
