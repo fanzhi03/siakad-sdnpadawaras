@@ -214,7 +214,32 @@
       /* Area isi rapor mengikuti margin kertas pada setiap halaman A4. */
       @page rapor {
         size: A4 portrait;
-        margin: 12mm 14mm 15mm;
+        margin: 12mm 14mm 18mm 14mm;
+        @bottom-left {
+          content: "";
+          width: 100%;
+          vertical-align: top;
+          padding-top: 6px;
+          margin-top: 4mm;
+          border-top: 1px solid #dee2e6;
+          font-family: Arial, Helvetica, sans-serif;
+          font-size: 8pt;
+          font-weight: bold;
+          color: #000;
+          text-align: left;
+          white-space: nowrap;
+        }
+        @bottom-center { content: none; }
+        @bottom-right { content: none; }
+      }
+      @page rapor:first {
+        margin: 12mm 14mm 15mm 14mm;
+        @bottom-left {
+          content: none;
+          border-top: none;
+        }
+        @bottom-center { content: none; }
+        @bottom-right { content: none; }
       }
       
       body { background-color: #fff !important; font-family: Arial, Helvetica, sans-serif !important; font-size: 10.5pt; color: #000 !important; }
@@ -346,15 +371,13 @@
       }
       .val-akhir-cell { background-color: transparent !important; font-size: 10pt !important; }
       .rapor-ttd-block {
-        display: flex !important;
-        flex-direction: column;
-        min-height: 150mm;
+        display: block !important;
         page-break-inside: avoid;
         break-inside: avoid;
         margin-top: 8mm;
         font-size: 10pt;
       }
-      .rapor-ttd-block > .border-top { margin-top: auto !important; }
+      #tab-laporan-nilai .rapor-footer-identitas { display: none !important; }
       #tab-laporan-nilai > .card > .print-header:not(.rapor-ttd-block) { margin-top: 0 !important; }
 
       /* Penyesuaian khusus agar Format Lengkap (banyak kolom) muat di A4 Portrait */
@@ -807,7 +830,7 @@
                 </div>
               </div>
               <!--Footer rapor identitas-->
-              <div class="mt-4 pt-2 border-top d-flex justify-content-between" style="font-size: 8pt; font-weight: bold;">
+              <div class="mt-4 pt-2 border-top d-flex justify-content-between rapor-footer-identitas" style="font-size: 8pt; font-weight: bold;">
                 <span id="footerRaporIdentitas">-</span>
               </div>
             </div>
@@ -1836,6 +1859,22 @@
       //window.print();
       //setTimeout(() => { document.getElementById(areaId).classList.remove('cetak-aktif'); }, 500);
     //}
+    function syncRaporPrintFooterStyle() {
+      const footerEl = document.getElementById('footerRaporIdentitas');
+      const footerText = footerEl ? footerEl.innerText.trim() : '';
+      let styleEl = document.getElementById('rapor-print-footer-style');
+      if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = 'rapor-print-footer-style';
+        document.head.appendChild(styleEl);
+      }
+      const escaped = footerText
+        .replace(/\\/g, '\\\\')
+        .replace(/"/g, '\\"')
+        .replace(/[\r\n]+/g, ' ');
+      styleEl.textContent = `@media print { @page rapor { @bottom-left { content: "${escaped}"; } } @page rapor:first { @bottom-left { content: none; border-top: none; } } }`;
+    }
+
     function cetakLaporan(areaId) {
       const tgl = new Date();
       const optionsSingkat = { year: 'numeric', month: 'long', day: 'numeric' };
@@ -1843,6 +1882,7 @@
 
       const originalTitle = document.title;
       if (areaId === 'tab-laporan-nilai') {
+        syncRaporPrintFooterStyle();
         const namaSiswa = document.getElementById('lblLapSiswaNama').innerText.trim().replace(/\s+/g, '_');
         const sem = document.getElementById('lblLapSemester').innerText.trim();
         document.title = `Rapor_${namaSiswa}_Sem_${sem}`;
@@ -2878,6 +2918,7 @@
       document.getElementById('lblLapSemester').innerText = semAngka;
       document.getElementById('lblLapTahun').innerText = tahunPilih;
       document.getElementById('footerRaporIdentitas').innerText = `${siswaInfo.nama.toUpperCase()} - TA ${tahunPilih}-${semAngka}`;
+      syncRaporPrintFooterStyle();
       document.getElementById('kopLaporanNilai').style.display = 'flex';
 
       const thead = document.getElementById('theadLaporanNilai');
